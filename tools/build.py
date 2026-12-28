@@ -14,10 +14,11 @@ groups={
 '向量与立体几何':'平面向量 立体几何与空间向量',
 '解析几何':'直线 圆 椭圆 双曲线 抛物线 解析几何综合',
 '计数与概率':'排列组合 二项式定理 概率 随机变量及其分布',
-'统计与推断':'抽样与统计 相关性与独立性'}
+'统计与推断':'抽样与统计 相关性与独立性',
+'历史专题':'历史考点'}
 topicindex={t:i for i,ts in enumerate(groups.values()) for t in ts.split()}
 cards=[];ids=set();keys={};topics={};papers=[]
-for l in lines('knowledge.txt'):
+for l in lines('knowledge.txt')+lines('hist-keys.txt'):
     name,note,members=l.split('|')
     for cid in members.split():
         assert cid not in keys and name and note,cid
@@ -38,7 +39,7 @@ for f in sorted(data.glob('cards-*.txt')):
         variants.sort(key=lambda v:len(v['risks']))
         key,note=keys[cid]
         assert topics.setdefault(key,topic)==topic,(cid,key)
-        cards.append(dict(id=cid,g=topicindex[topic],topic=topic,name=name,key=key,note=note,cue=cue,q=q,a=a,check=check,methods=variants))
+        cards.append(dict(legacy=f.name=="cards-history.txt",id=cid,g=topicindex[topic],topic=topic,name=name,key=key,note=note,cue=cue,q=q,a=a,check=check,methods=variants))
 assert ids==set(keys),ids.symmetric_difference(keys)
 cards.sort(key=lambda c:(list(topicindex).index(c['topic']),list(keys).index(c['id'])))
 meta=json.loads((data/'papers.json').read_text('utf8'))
@@ -65,6 +66,33 @@ for p in papers:
         expect=[str(i) for i in sorted(n) if i>=(17 if p['year']<2024 else 15)]
         assert [row[0] for row in p['big']]==expect and all(all(r) and len(r)==5 for r in p['big']),p['id']
     print(p['id'],len(n),len(p['items']))
+
+for p in papers:
+    if p['kind']=='高考真题':p['track']='统一卷'
+archive=json.loads((data/'archive.json').read_text('utf8'))
+expected={f'h{y}{s}' for y in range(2000,2021) for s in ('u' if y<2007 else 'sw')}
+assert {p['id'] for p in archive}==expected and len(archive)==35
+for p in archive:
+    k=p['id']; y=p['year']; name=p['name']; tr=p['track']
+    assert k==f'h{y}'+{'理科':'s','文科':'w','统一卷':'u'}[tr]
+    assert p['url'].startswith('https://') and p['coverage'] and len(p['breaks'])==3
+    nums={int(re.match(r'\d+',it[0])[0]) for it in p['items']}
+    assert nums==set(range(1,p['last']+1)) and len({it[0] for it in p['items']})==len(p['items']),k
+    for num,desc,*refs in p['items']:
+        assert desc and refs and len(refs)==len(set(refs)) and set(refs)<=ids,(k,num,set(refs)-ids)
+    assert [int(r[0]) for r in p['big']]==list(range(p['breaks'][2]+1,p['last']+1)),k
+    assert all(len(r)==5 and all(r) for r in p['big'])
+    district='广东自主命题' if 2004<=y<=2015 else '全国Ⅰ卷' if y>=2016 else '早期广东适用卷'
+    p.update(archive=True,kind='高考真题',complete=True,extra=False,featured=False,district=district,short=f'{y} · {name} {tr}',title=f'{y} 年普通高考数学 · {name}（{tr}）')
+    papers.append(p)
+assert len({p['url'] for p in papers})==len(papers)
+genuine=[p for p in papers if p['kind']=='高考真题']
+assert len(genuine)==41 and {p['year'] for p in genuine}==set(range(2000,2027))
+for p in papers:
+    if not p.get('archive'):
+        assert not any(c.startswith('h') for row in p['items'] for c in row[2:])
+print('历年真题',len(genuine),'题号',sum(len(set(re.match(r'\d+',r[0])[0] for r in p['items'])) for p in genuine),'分项',sum(len(p['items']) for p in genuine),'大题',sum(len(p['big']) for p in genuine))
+
 papers.sort(key=lambda p:(not p['complete'],p['extra'],-p['year'],p['kind']!='高考真题',p['id']))
 used={cid for p in papers for r in p['items'] for cid in r[2:]}
 print('题型',len(ids),'有样本',len(used),'解法',sum(len(c['methods']) for c in cards),'知识点',len(topics),'卷',len(papers),'整卷',sum(p['complete'] for p in papers),'分项',sum(len(p['items']) for p in papers),'关联',sum(len(r)-2 for p in papers for r in p['items']))
