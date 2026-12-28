@@ -69,6 +69,22 @@ papers.sort(key=lambda p:(not p['complete'],p['extra'],-p['year'],p['kind']!='�
 used={cid for p in papers for r in p['items'] for cid in r[2:]}
 print('题型',len(ids),'有样本',len(used),'解法',sum(len(c['methods']) for c in cards),'知识点',len(topics),'卷',len(papers),'整卷',sum(p['complete'] for p in papers),'分项',sum(len(p['items']) for p in papers),'关联',sum(len(r)-2 for p in papers for r in p['items']))
 print(Counter(c['g'] for c in cards))
-s=json.dumps(dict(cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+practice=json.loads((data/'practice.json').read_text('utf8'))
+assert len(set(q['title'] for q in practice))==len(practice)
+for q in practice:
+    assert all(q.get(k) for k in ('topic','title','stem','alt','risk')) and len(q['parts'])>=3
+    for question,answer,cid in q['parts']:
+        assert question and answer and cid in ids,(q['title'],cid)
+print('综合题',len(practice),'小问',sum(len(q['parts']) for q in practice))
+quick=json.loads((data/'quick.json').read_text('utf8'))
+assert len(quick)==14
+for j,(k,q,options,ans,why) in enumerate(quick):
+    assert k in ids and q and why and ans
+    if j<11:
+        assert len(set(options))==4 and set(ans)<=set('ABCD') and ''.join(sorted(set(ans)))==ans
+        assert (len(ans)==1)==(j<8)
+    else:
+        assert options==[] and ans.isdigit()
+s=json.dumps(dict(quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

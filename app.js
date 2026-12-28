@@ -120,6 +120,7 @@ function draw(keep=false){
  $('#filters').innerHTML=`<div class="row"><h2>${s?'搜索结果':only?'我的收藏':topic||G[g]||'全部题型'}<em>${visible.length}</em></h2>
  <select id="sort" aria-label="题型排序">${option('count','按考频',sort)}${option('school','名校优先',sort)}${option('tree','知识顺序',sort)}</select></div>
  <div class="examTabs">${join(['',...forms],x=>ctrl('form',x,x?x+'题':'全部',x===form?'on':''))}</div>
+ ${form?'<a class="doForm" href="#big'+({解答:'',单选:'/quick/1',多选:'/quick/9',填空:'/quick/12'})[form]+'">'+(form==='解答'?'看整题拆解':'做一道'+form+'题')+' →</a>':''}
  <div class="chips">${join([[-1,'全部'],[4,'高频'],[3,'中频'],[2,'低频'],[1,'其他卷'],[0,'待补']],([v,l])=>ctrl('lv',v,l,v===level?'chosen':''))}</div>
  <div class="fine">${sort==='school'?'重点校卷计 2 分，其余计 1 分。':''+scopes[scope][0]+' · '+total+' 套'} ${ctrl('guide','','统计说明 '+I('help',13))}</div>`;
  const old=$('#list').scrollTop;
@@ -145,7 +146,7 @@ function detail(){
  box.innerHTML=`<div class="detailTop"><div class="bread">${ctrl('back','',I('back',20),'mback','返回列表')}${path.map((x,i)=>ctrl(['group','topicJump','keyJump'][i],x,esc(x))).join(I('right',12))}</div><div class="tools">
  ${ctrl('bookmark',c.id,I('pin',19),'tool '+(marked?'saved':''),marked?'取消收藏':'收藏题型')}${ctrl('print','',I('print',19),'tool','打印这张题型卡')}</div></div>
  <div class="detailBody">
- ${from?ctrl('sourceBack','',I('back',15)+' 返回'+(from.startsWith('#mind')?'思维导图':from.startsWith('#big')?'大题拆解':'试卷索引'),'linkBack'):''}
+ ${from?ctrl('sourceBack','',I('back',15)+' 返回'+(from.startsWith('#mind')?'思维导图':from.startsWith('#big/quick')?'选择填空':from.startsWith('#big/practice')?'原创综合题':from.startsWith('#big')?'大题拆解':'试卷索引'),'linkBack'):''}
  <div class="heading"><h2>${esc(c.name)}</h2>${rank(c)}</div>
  <div class="keyline">${ctrl('refs','',scopes[scope][0]+(form?' · '+form+'题':'')+' '+c.n+' / '+sample().length+' 套 · '+c.sources.length+' 份出处 '+I('down',14))}${'　'+uniq(c.sources.flatMap(({p,rows})=>rows.map(r=>format(p,r)+'题'))).join(' / ')}</div>
  ${splitStats(c)}<div class="rule"><b>怎么认</b><span>${math(c.cue)}</span></div>
@@ -198,7 +199,7 @@ function guide(){
  <p>${ext('https://eea.gd.gov.cn/attachment/0/330/330714/2282155.pdf#page=8','广东高考改革说明')}　${ext('https://szeb.sz.gov.cn/attachment/1/1713/1713627/12781791.pdf#page=3','广东 2026 招生规定')}　${ext('https://www.moe.gov.cn/srcsite/A26/s8001/202006/t20200603_462199.html','教育部高中课标')}　${ext('https://www.pep.com.cn/xw/zt/rjwy/gzkb2020/202205/P020220517519489596282.pdf','高中数学课标文本')}</p>
  <p>覆盖高中必修和选择性必修主干。共 ${keyCount} 个知识点、${C.length} 种题型和 ${methods} 种解法。${C.filter(c=>c.sources.length).length} 种有样卷映射。其余为知识点补充，尚未逐页对照各版教材。例题自行编写，展示原题的主要方法或其中一个步骤。试卷索引可按题号反查，有些来源只有预览或评分说明。</p>
  <h3>大题如何拆解</h3>
- <p>优先整理 2023 年以来的适用真题和深圳高三调研。2021、2022 年真题保留作对照。2023 年深圳一模及更早的市级卷尚未核齐，校卷是选样。大题拆解按整题列出起手、推进和检查，再按小问连接题型。校卷另在试卷索引中逐题查看。</p>
+ <p>优先整理 2023 年以来的适用真题和深圳高三调研。2021、2022 年真题保留作对照。2023 年深圳一模及更早的市级卷尚未核齐，校卷是选样。大题拆解按整题列出起手、推进和检查，再按小问连接题型。校卷另在试卷索引中逐题查看。另编的综合练习按小问展开解答，不纳入试卷统计。</p>
  <p>2024 年起真题第 1–8 题为单选，第 9–11 题为多选，第 12–14 题为填空，第 15–19 题为解答。前三年相应题号为 1–8、9–12、13–16、17–22。校卷按各自题号分段。</p>
  <h3>考频怎样算</h3>
  <p>当前范围为${scopes[scope][0]}${form?" · "+form+"题":""}，共 ${sample().length} 套。${join([4,3,2,1,0],i=>freqs[i]+' '+C.filter(c=>(!form||picked(c).length)&&c.lv===i).length+' 种　')}</p>
@@ -293,6 +294,10 @@ document.addEventListener('click',e=>{
   draw(true);if(!cur)document.body.classList.remove('hasCard');$('#detail').scrollTop=y;
   toast(u.marks.includes(v)?'已加入本页收藏':'已取消收藏');break;
  }
+ case 'solveAll':{
+  let nodes=[...document.querySelectorAll('.original details')],show=nodes.some(d=>!d.open);
+  nodes.forEach(d=>{d.open=show});el.textContent=show?'收起解答':'展开全部解答';break;
+ }
  case 'print':if(mode==='map'){hide=false;detail()}window.print();break;
  case 'hide':{const box=$('#detail'),pos=box.scrollTop;hide=!hide;detail();box.scrollTop=pos;break;}
  case 'refs':$('#refs').scrollIntoView({behavior:'smooth',block:'start'});break;
@@ -366,9 +371,60 @@ function mindPage(){
  <div class="crumb"><div class="pathSwitch"><a href="#mind" class="${exam?'':'on'}">按知识点</a><a href="#mind/exam" class="${exam?'on':''}">按卷面题型</a></div>${join(chain,v=>'<a href="'+v.path+'">'+esc(v.label)+'</a>')}<small>${uniq(node.list.map(v=>v.key)).length} 个知识点 · ${node.list.length} 种题型 · ${sum(node.list,c=>c.methods.length)} 种解法</small></div>
  <div class="atlas ${bySide[1].length?'':'one'}"><div class="hub"><b>${esc(node.label)}</b>${node.depth?'<a href="'+chain[chain.length-2].path+'">← 返回上层</a>':'<span>'+branches.length+' 个分支</span>'}</div>${board(0)}${bySide[1].length?board(1):''}</div></div>`;
 }
+function switchTab(practice){
+ return `<div class="drillTab"><a class="${practice?'':'on'}" href="#big">试卷大题</a><a class="${practice===true?'on':''}" href="#big/practice/1">原创综合题</a><a class="${practice==='quick'?'on':''}" href="#big/quick/1">选择填空</a></div>`;
+}
+function originalPage(no){
+ const tasks=window.SZ.practice, ix=Number(no)-1, t=tasks[ix]||tasks[0], seq=tasks.indexOf(t)+1;
+ document.title=t.title+' · 原创综合题';
+ $('#main').innerHTML=`<section class="intro"><div><h1>原创综合题<span>分步练习</span></h1>
+ <p>${tasks.length} 道整题 · ${sum(tasks,x=>x.parts.length)} 个小问。先写出解答，再逐问展开核对。原创练习不计入考频。</p></div>
+ <div class="actions"><a href="#map">返回题型地图</a>${printButton()}</div></section>
+ <section class="paperGrid bigGrid"><div class="panel bigMenu">${switchTab(true)}
+ <div class="bigList">${tasks.map((q,i)=>`<a class="paperRow ${q===t?'active':''}" href="#big/practice/${i+1}"><small>${q.topic} · 练习 ${String(i+1).padStart(2,'0')}</small><b>${esc(q.title)}</b></a>`).join('')}</div></div>
+ <article class="panel bigView original"><div class="row"><span>${t.topic} · 练习 ${seq} / ${tasks.length}</span>${ctrl('solveAll','','展开全部解答','smallBtn')}</div>
+ <h2>${esc(t.title)}</h2>
+ <p class="stem">${math(t.stem)}</p>
+ ${t.parts.map(([q,a,cid],j)=>`<section class="subtask"><p><b>（${j+1}）</b>${math(q)}</p>
+ <details><summary>查看第 ${j+1} 问解答</summary><div>${math(a)}</div><a href="#card/${cid}">相关方法 · ${esc(indexed.get(cid).name)} ↗</a></details></section>`).join('')}
+ <details class="alternative"><summary>换一种思路，检查易错点</summary><div>${math(t.alt)}</div><div class="danger"><b>易错点</b> ${math(t.risk)}</div></details>
+ <div class="row prevNext">${seq>1?'<a href="#big/practice/'+(seq-1)+'">← 上一题</a>':'<a href="#big">试卷大题</a>'}${seq<tasks.length?'<a href="#big/practice/'+(seq+1)+'">下一题 →</a>':'<a href="#mind/exam">卷面题型导图 →</a>'}</div></article></section>`;
+ const active=$('.bigList .active'),list=$('.bigList');
+ if(active){list.scrollTop=active.offsetTop-list.offsetTop-list.clientHeight/3;list.scrollLeft=active.offsetLeft-list.offsetLeft-10}
+}
+
+function quickPage(no){
+ const items=window.SZ.quick, ix=items[Number(no)-1]?Number(no)-1:0;
+ const [cid,q,opts,answer,why]=items[ix],typ=i=>i<8?'单选题':i<11?'多选题':'填空题';
+ document.title=typ(ix)+' · 第 '+(ix+1)+' 题';
+ $('#main').innerHTML=`<section class="intro"><div><h1>选择与填空<span>专项自测</span></h1><p>8 道单选 · 3 道多选 · 3 道填空。均为原创练习，作答结果不保存。</p></div>
+ <div class="actions"><a href="#map">返回题型地图</a></div></section>
+ <section class="paperGrid bigGrid"><div class="panel bigMenu">${switchTab('quick')}
+ <div class="bigList">${items.map(([k],j)=>`<a class="paperRow ${ix===j?'active':''}" href="#big/quick/${j+1}"><small>${typ(j)} · 第 ${j+1} 题</small><b>${esc(indexed.get(k).key)}</b></a>`).join('')}</div></div>
+ <article class="panel bigView original"><div class="row"><span>${typ(ix)} · 第 ${ix+1} 题</span><span>${ix<8?'只有一项正确':ix<11?'选出所有正确选项':'填入计算结果'}</span></div>
+ <h2 style="font-size:21px">${math(q)}</h2>
+ <form id="quiz">
+ ${opts.length?opts.map((v,j)=>`<label class="choose"><input type="${ix<8?'radio':'checkbox'}" name="pick" value="${'ABCD'[j]}"><b>${'ABCD'[j]}</b>${math(v)}</label>`).join(''):'<input aria-label="填空答案" class="fill" inputmode="numeric" name="pick" autocomplete="off" placeholder="请填整数">'}
+ <button class="primary">核对答案</button></form>
+ <div id="feedback" aria-live="polite"></div>
+ <div class="row prevNext">${ix>0?'<a href="#big/quick/'+ix+'">← 上一题</a>':'<a href="#map">返回题型地图</a>'}${ix+1<items.length?'<a href="#big/quick/'+(ix+2)+'">下一题 →</a>':'<a href="#big/practice/1">继续练习综合题 →</a>'}</div></article></section>`;
+ const active=$('.bigList .active'),list=$('.bigList');
+ list.scrollTop=active.offsetTop-list.offsetTop-list.clientHeight/3;list.scrollLeft=active.offsetLeft-list.offsetLeft-10;
+ $('#quiz').oninput=()=>{$('#feedback').textContent=''};
+ $('#quiz').onsubmit=e=>{
+   e.preventDefault();
+   const out=$('#feedback'),v=new FormData(e.target).getAll('pick').join('').normalize('NFKC').trim();
+   if(!v){out.textContent='请先作答。';return}
+   const ok=opts.length?v===answer:/^[+-]?\d+$/.test(v)&&Number(v)===Number(answer);
+   out.innerHTML=`<div class="${ok?'check':'danger'}"><b>${ok?'回答正确':'再检查一下'}　答案为 ${answer}</b><div>${math(why)}</div><a href="#card/${cid}">比较解法 · ${esc(indexed.get(cid).name)} ↗</a></div>`;
+ };
+}
+
 function bigPage(){
  branchHash=location.hash;
  const [_,id,no,pid]=branchHash.split('/');
+ if(id==='practice')return originalPage(no);
+ if(id==='quick')return quickPage(no);
  const set=P.filter(p=>p.big?.length).sort((a,b)=>(a.kind!==b.kind?Number(b.kind==='高考真题')-Number(a.kind==='高考真题'):b.year-a.year||a.id.localeCompare(b.id)));
  const p=paper(id)?.big?.length?paper(id):null;
  const areas=G.map((n,i)=>'g'+i), area=areas.indexOf(id),selected=p?p.id:area<0?(id==='city'||id==='true'?id:''):id;
@@ -381,7 +437,7 @@ function bigPage(){
  $('#main').innerHTML=`<section class="intro"><div><h1>解答题<span>整题拆解</span></h1><p>${large.length} 道大题 · 先看整题怎么走，再点进每一问比较方法。</p></div>
  <div class="actions"><a href="#map">返回题型地图</a>${printButton()}</div></section>
  <section class="paperGrid bigGrid"><div class="panel bigMenu">
- <div class="bigOption"><select id="bigSelect" aria-label="按试卷或专题筛选大题">
+ ${switchTab(false)}<div class="bigOption"><select id="bigSelect" aria-label="按试卷或专题筛选大题">
  ${option('','全部大题',selected)}${option('true','高考真题 · 2021 起',selected)}${option('city','全部深圳调研',selected)}
  <optgroup label="按涉及的知识分支">${join(areas,v=>option(v,G[areas.indexOf(v)],selected))}</optgroup>
  <optgroup label="按试卷">${join(set,v=>option(v.id,v.short,selected))}</optgroup></select><small>${matches.length} 道</small></div>
