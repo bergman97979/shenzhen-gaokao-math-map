@@ -6,7 +6,7 @@
 
 ## 历年真题
 
-只收深圳普通高考适用的数学真题，含全部选做题。27 年共 41 份，883 个原题号，1,114 条题号及小问记录。对应 201 个知识点、353 种考法、741 套同型例题解法。可直接查 [255 道解答题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#big) 或在 [试卷索引](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#papers) 输入“2016 文科 17”。
+只收深圳普通高考适用的数学真题，含全部选做题。27 年共 41 份，883 个原题号，1,114 条题号及小问记录。对应 205 个知识点、356 种考法、747 套同型例题解法。可直接查 [255 道解答题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#big) 或在 [试卷索引](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#papers) 输入“2016 文科 17”。
 
 | 年份 | 卷别 | 份数 |
 |---|---|---:|
