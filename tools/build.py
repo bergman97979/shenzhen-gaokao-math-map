@@ -1,0 +1,74 @@
+"""从源码内容构建浏览器数据，同时验证层级、题号、卷别与解法。只需 Python 3。"""
+from pathlib import Path
+import json, re
+from collections import Counter
+root=Path(__file__).resolve().parents[1]
+data=root/'data'
+def lines(f):
+    return [l.strip() for l in (data/f).read_text(encoding='utf-8').splitlines() if l.strip()]
+groups={
+'集合与代数':'集合与常用逻辑 复数 不等式与二次函数',
+'函数与导数':'函数的概念与性质 指数、对数与幂函数 函数零点与方程 导数及其应用 导数综合与新定义',
+'三角函数':'任意角与弧度制 三角恒等变换 三角函数的图像与性质 三角方程与综合 解三角形',
+'数列与递推':'等差与等比数列 数列递推与求和',
+'向量与立体几何':'平面向量 立体几何与空间向量',
+'解析几何':'直线 圆 椭圆 双曲线 抛物线 解析几何综合',
+'计数与概率':'排列组合 二项式定理 概率 随机变量及其分布',
+'统计与推断':'抽样与统计 相关性与独立性'}
+topicindex={t:i for i,ts in enumerate(groups.values()) for t in ts.split()}
+cards=[];ids=set();keys={};topics={};papers=[]
+for l in lines('knowledge.txt'):
+    name,note,members=l.split('|')
+    for cid in members.split():
+        assert cid not in keys and name and note,cid
+        keys[cid]=(name,note)
+for f in sorted(data.glob('cards-*.txt')):
+    for l in lines(f.name):
+        cid,topic,name,cue,q,a,check,*methods=l.split('|')
+        assert re.fullmatch('[a-zA-Z][a-zA-Z0-9_-]*',cid) and cid not in ids,cid
+        ids.add(cid)
+        assert len(methods)>=2 and all([topic,name,cue,q,a,check]),cid
+        variants=[]
+        for i,m in enumerate(methods):
+            title,steps,pitfall,risks=m.split('~')
+            steps=steps.split('^');risks=risks.split('、')
+            assert all([title,*steps,pitfall,*risks]) and len(steps)>1,(cid,title)
+            assert title not in [v['title'] for v in variants],cid
+            variants.append(dict(title=title,steps=steps,pitfall=pitfall,risks=risks,key=cid+'-'+str(i)))
+        variants.sort(key=lambda v:len(v['risks']))
+        key,note=keys[cid]
+        assert topics.setdefault(key,topic)==topic,(cid,key)
+        cards.append(dict(id=cid,g=topicindex[topic],topic=topic,name=name,key=key,note=note,cue=cue,q=q,a=a,check=check,methods=variants))
+assert ids==set(keys),ids.symmetric_difference(keys)
+cards.sort(key=lambda c:(list(topicindex).index(c['topic']),list(keys).index(c['id'])))
+meta=json.loads((data/'papers.json').read_text('utf8'))
+for line in lines('index.txt'):
+    if line.startswith('@'):
+        pid=line[1:]
+        p=dict(id=pid,items=[],**meta[pid])
+        papers.append(p);continue
+    fields=line.split(' ')
+    num=fields.pop(0);matches=[]
+    while fields and fields[0] in ids:matches.append(fields.pop(0))
+    assert fields and matches and not re.match(r'^[a-zA-Z][a-zA-Z0-9_-]*$',fields[0]),(pid,line)
+    assert len(matches)==len(set(matches)),line
+    assert re.match(r'^\d+',num),line
+    p['items'].append([num,' '.join(fields),*matches])
+assert len(papers)==len(meta)==len(set(p['id'] for p in papers))==len(set(p['url'] for p in papers))
+for p in papers:
+    assert p['url'].startswith('https://') and p['items'] and not (p['complete'] and p['extra']),p['id']
+    n={int(re.match(r'\d+',item[0])[0]) for item in p['items']}
+    if p['complete']:assert n==set(range(1,1+(22 if p['year']<2024 else 19))),(p['id'],n)
+    assert len({i[0] for i in p['items']})==len(p['items']),p['id']
+    if not p['extra']:
+        assert p.get('big'),p['id']
+        expect=[str(i) for i in sorted(n) if i>=(17 if p['year']<2024 else 15)]
+        assert [row[0] for row in p['big']]==expect and all(all(r) and len(r)==5 for r in p['big']),p['id']
+    print(p['id'],len(n),len(p['items']))
+papers.sort(key=lambda p:(not p['complete'],p['extra'],-p['year'],p['kind']!='高考真题',p['id']))
+used={cid for p in papers for r in p['items'] for cid in r[2:]}
+print('题型',len(ids),'有样本',len(used),'解法',sum(len(c['methods']) for c in cards),'知识点',len(topics),'卷',len(papers),'整卷',sum(p['complete'] for p in papers),'分项',sum(len(p['items']) for p in papers),'关联',sum(len(r)-2 for p in papers for r in p['items']))
+print(Counter(c['g'] for c in cards))
+s=json.dumps(dict(cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+assert '</script' not in s.lower()
+(root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')
