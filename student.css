@@ -187,3 +187,29 @@ body[data-mode="learn"] #main.sm-page:not(.sm-reading){max-width:1110px}
  .sm-name svg{display:none}
 }
 @media print{.sm-entry,.sm-return,.sm-crumb{display:none}.sm-tree{break-inside:avoid}.sm-hub,.sm-branch{print-color-adjust:exact}}
+
+/* The worked step on a paper and the practice example have separate views. */
+.rv-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;font-size:15px}
+.rv-start{font-weight:650}.rv-bottom,.rv-note{margin-top:24px;padding-top:15px;border-top:1px solid var(--sb)}
+.rv-note,.rv-alt{color:#526885;font-size:14px;line-height:1.7}
+.rv-alt{margin-top:14px}
+.rv-care{background:#fff6e5;color:#74400d;border-radius:10px;padding:10px 12px;margin-top:15px;font-size:14px}
+.rv-steps{background:#f1f6ff;border-radius:14px;line-height:1.9;padding:12px 17px;margin-top:8px;font-size:17px;overflow-wrap:anywhere}
+.rv-steps p+p{margin-top:8px}
+.rv-same{border-top:1px solid var(--sb);margin-top:22px;padding-top:14px}
+.rv-same>summary,.sm-sources>summary{cursor:pointer;color:#234a7d;font-weight:600;font-size:16px}
+.rv-same h3{margin:15px 0 8px}
+.rv-same p{display:grid;grid-template-columns:48px 1fr;gap:8px;font-size:16px;line-height:1.75;margin:8px 0}
+.rv-same b{color:#2b6180}
+.rv-related a,.sm-sources a{display:block;line-height:1.6;font-size:15px;padding:8px 0;border-bottom:1px solid var(--sb)}
+.rv-plot,.rv-flow{width:min(100%,395px);margin:16px auto;text-align:center}
+.rv-plot figcaption{display:flex;justify-content:center;flex-wrap:wrap;font-weight:600;gap:12px}
+.rv-plot svg{width:100%;height:auto}
+.rv-flow div{background:#f1f6ff;border:1px solid #d5e2f4;border-radius:8px;padding:6px;margin:5px 0}
+.sm-page .sm-panel,.sm-page .sm-branch,.sm-page .sm-name{overflow-wrap:anywhere;min-width:0}
+.sm-page .sm-sum,.sm-page .s-work,.sm-page .rv-steps{word-break:normal}
+.rv-check{margin:6px 0;font-size:14px;color:#30578c;line-height:1.8;overflow-wrap:anywhere}
+.rv-check summary{cursor:pointer;font-weight:650}
+.rv-check p{color:#344864;padding:6px;background:#f4f8fe;border-radius:8px}
+@media(max-width:720px){.rv-bottom{gap:12px 18px}.rv-steps{font-size:16px;padding:12px}.rv-nav{font-size:14px}}
+.rv-steps p{color:#203655}.sm-example sup,.rv-check sup,.mHint sup{font-size:.76em;line-height:0}.sm-page .rv-related a{color:#174eaa}

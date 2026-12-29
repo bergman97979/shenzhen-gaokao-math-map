@@ -317,6 +317,29 @@ for name,*prompts in students['small'].values():
     assert name and len(prompts)==2 and all(len(z)==5 and z[1]!=z[2] and all(z) for z in prompts)
 assert sorted(k for k,_ in students['big'])==sorted(compact['fresh'])
 print('学生练习',len(lesson_ids),'题',len(lesson_ids)*2,'步','大题',len(students['big']))
-s=json.dumps(dict(students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+# Match each paper and every indexed sub-question to its own worked entry.
+review=json.loads((data/'review.json').read_text(encoding='utf8'))
+official={p['id']+':'+r[0] for p in genuine for r in p['items']}
+assert review['tips'].keys()==official-large.keys()
+review['tips'].update({key:M['byRow'][key][1] for key in official & large.keys()})
+review['tips']=dict(sorted(review['tips'].items()))
+assert len(official)==1114 and official==review['tips'].keys()
+assert sum(len({re.match(r'\d+',r[0])[0] for r in p['items']}) for p in genuine)==883
+assert len(official & large.keys())==486
+for rid,tip in review['tips'].items():
+    assert len(tip.strip())>=8,rid
+members=[k for family,*_ in review['methods'] for k in family]
+assert len(set(members))==len(members) and set(members)<=ids
+assert {c['id'] for c in cards if not c['legacy']}<=set(members)
+assert all(len(m)==6 and all(m) for m in review['methods'])
+assert all(len(m)==6 and all(m) and len(m[3])>=2 for m in review['extra'].values())
+assert ids.isdisjoint(review['extra'])
+referenced=set()
+for unit,level,aim,outcome,entries in review['course']:
+    assert all([unit,level,aim,outcome,entries])
+    referenced.update(entries)
+assert review['extra'].keys()<=referenced<=ids|review['extra'].keys()
+print('原卷提示',len(official),'课标及拓展分支',len(review['course']),'补充练习',len(review['extra']),'合并后方法',len(review['methods']))
+s=json.dumps(dict(review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

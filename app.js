@@ -32,7 +32,7 @@ const icons={
 };
 const I=(key,n=18)=>`<svg class="ico" viewBox="0 0 24 24" width="${n}" height="${n}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const math=s=>esc(s).replace(/([₀-₉₊₋ₙₘₖ]+)/g,'<span class="subnum">$1</span>');
+const math=s=>esc(s).replace(/\^(?:\(([a-zA-Z0-9＋−+./π -]+)\)|([−-]?(?:[0-9]+(?:\.[0-9]+)?|[a-zA-Z])))/g,(_,a,b)=>'<sup>'+(a||b)+'</sup>').replace(/([₀-₉₊₋ₙₘₖ]+)/g,'<span class="subnum">$1</span>');
 const sum=(a,fn)=>a.reduce((n,x)=>n+fn(x),0), uniq=a=>[...new Set(a)], join=(a,f)=>a.map(f).join('');
 const indexed=new Map(C.map(c=>[c.id,c])), paper=id=>P.find(p=>p.id===id);
 const regular=P.filter(p=>p.complete),strict=regular.filter(p=>p.kind==='高考真题'),city=regular.filter(p=>p.kind==='市级调研'),schoolP=P.filter(p=>p.extra);
@@ -238,7 +238,7 @@ function showPapers(){
  $('#paperList').innerHTML=join(list,p=>`<a href="#papers/${p.id}" class="paperRow ${p.id===focusPaper?'active':''}"><div class="row"><span>${nameOf(p)}</span><small>${origin(p)}</small></div><b>${esc(p.title)}</b><p>${hits(p).length} 条记录 · ${uniq(hits(p).flatMap(idsOf)).length} 种题型</p></a>`)||'<div class="empty">没有匹配的试卷。'+ctrl('clearPaper','','清除筛选','smallBtn')+'</div>';
  let p=paper(focusPaper);
  $('#paperView').innerHTML=p?`<div class="paperHead">${ctrl('backPapers','',I('back')+' 试卷列表','mback')}<div class="row"><span class="badge f2">${origin(p)}</span><span>${p.extraSource?ext(p.extraSource,'补充核对')+'　':''}${p.alt?ext(p.alt,'另一来源')+'　':''}${ext(p.url,'打开原始来源')}</span></div>
- <h2>${esc(p.title)}</h2><p>${esc(p.coverage)}${p.archive?' 原卷链接为公开重排版。':''}</p><p>${sample().includes(p)?'本卷计入当前考频。':'本资料不计入当前考频。'} 点击题型可查看同型例题和解法。</p>${(p.big||[]).length?'<a class="goBig" href="#big/'+p.id+'">本卷大题拆解 →</a>':''}</div>
+ <h2>${esc(p.title)}</h2><p>${esc(p.coverage)}${p.archive?' 原卷链接为公开重排版。':''}</p><p>${sample().includes(p)?'本卷计入当前考频。':'本资料不计入当前考频。'} ${p.kind==='高考真题'?'点开关键步骤看原题思路，':''}点击题型做相关练习。</p>${(p.big||[]).length?'<a class="goBig" href="#big/'+p.id+'">本卷大题拆解 →</a>':''}</div>
  <div class="sheet"><div class="thead"><b>题号</b><b>考法摘要</b><b>对应题型</b></div>
  ${join(hits(p),([no,desc,...ids])=>`<div class="qrow"><b>${esc(no)}<small>${format(p,[no])}题</small>${format(p,[no])==='解答'&&p.big?.some(v=>Number(v[0])===parseInt(no,10))?'<a class="tiny" href="#big/'+p.id+'/'+parseInt(no,10)+'">拆解 ↗</a>':''}</b><span>${esc(desc)}${rowModels(p,no)}</span><span class="qrefs">${join(ids,id=>`<a href="#card/${id}">${esc(indexed.get(id).name)}</a>`)}</span></div>`)}
 </div>`:'<div class="empty">清除筛选或换一个关键词试试。</div>';
@@ -427,10 +427,12 @@ function sourceNote(p,no){
  return p.id==='sg'&&[15,16,17,18].includes(parseInt(no,10))?'<small class="caution">该校卷部分公式或图形缺失，按现有题面与解析列式，具体条件请核对原卷。</small>':'';
 }
 function rowModels(p,no,show=false){
- const data=byRow[p.id+':'+no];if(!data)return '';
+ const key=p.id+':'+no,data=byRow[key],review=window.SZ.review;
+ const note=review.notes[p.id+':'+parseInt(no,10)];
+ if(!data)return review.tips[key]?`<details class="rv-check"><summary>真题关键步骤</summary><p>${math(review.tips[key])}${note?' '+esc(note):''}</p></details>`:'';
  const [keys,hint]=data;
- return `<details class="mBridge" ${show?'open':''}><summary>${keys.length>1?'先后用 '+keys.join(' → '):'套用 '+keys[0]} · ${esc(defs[keys[0]][0])}</summary>
- <span class="mHint">${math(hint)}${sourceNote(p,no)}</span>${learnPath(keys)}</details>`;
+ return `<details class="mBridge" ${show?'open':''}><summary>${review.tips[key]?'真题关键步骤 · ':''}${keys.length>1?'先后用 '+keys.join(' → '):'套用 '+keys[0]} · ${esc(defs[keys[0]][0])}</summary>
+ <span class="mHint">${math(hint)}${note?esc(note):''}${sourceNote(p,no)}</span>${learnPath(keys)}</details>`;
 }
 function rowSample({p,r,ids,hint},id){
  const deep=p.big?.some(b=>Number(b[0])===baseNo(r)),url=deep?'#big/'+p.id+'/'+baseNo(r):'#papers/'+p.id;

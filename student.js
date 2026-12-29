@@ -20,7 +20,7 @@ const symbol={
  bulb:'M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7zM10 20h4'
 };
 const icon=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbol[k]}"/></svg>`;
-const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/([₀-₉₊₋ₙₘₖ]+)/g,'<span class="subnum">$1</span>');
+const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\^(?:\(([a-zA-Z0-9＋−+./π -]+)\)|([−-]?(?:[0-9]+(?:\.[0-9]+)?|[a-zA-Z])))/g,(_,a,b)=>'<sup>'+(a||b)+'</sup>').replace(/([₀-₉₊₋ₙₘₖ]+)/g,'<span class="subnum">$1</span>');
 const frac=(a,b)=>`<span class="s-fraction"><span>${a}</span><span>${b}</span></span>`;
 const homeId='N01';
 const alt={
@@ -215,7 +215,41 @@ function makeCharts(format){
    .map(id=>({label:small[id][0],pick:id,tone,refs:used.get(id)})),tone));
   return node(label,clusters.filter(c=>c.children.length),tone);
  });
- return {k:node('深圳高考数学',knowledge),e:node('高考题型',byForm),m:node('大题解法',byMethod)};
+ const tree={k:node('深圳高考数学',knowledge),e:node('高考题型',byForm),m:node('大题解法',byMethod)};
+ const common=new Set(data.models.common);
+ tree.b=node('常考大题',byMethod.map(subject=>node(subject.label,
+  subject.children.flatMap(t=>t.children).filter(leaf=>common.has(leaf.pick)).sort((a,b)=>b.refs.length-a.refs.length),subject.tone)));
+ const {course,extra,methods}=data.review;
+ for(const family of methods)for(const key of family[0])families.set(key,family);
+ const supplement=([name,q,cue,steps,a,pitfall],id,g)=>({id,name,g,q,cue,a,methods:[{steps,pitfall,title:'看完整步骤'}],added:true});
+ const subjects=[...new Set(course.map(r=>r[0]))];
+ tree.c=node('课标补充',subjects.map((unit,i)=>node(unit,course.filter(r=>r[0]===unit).map(([,level,label,goal,entries])=>{
+  const item=node(label,entries.map(id=>{
+   const card=named.get(id)||supplement(extra[id],id,i);
+   return {label:card.name,tone:i,card,level,goal,refs:refs.get(id)||[]};
+  }),i);
+  item.goal=goal;item.level=level;
+  return item;
+ }),i)));
+ const eras=[[2021,2026],[2016,2020],[2007,2015],[2000,2006]];
+ tree.p=node('按卷找题',eras.map(([start,end],i)=>node(start+'—'+end,data.papers.filter(p=>p.kind==='高考真题'&&p.year>=start&&p.year<=end).map(paper=>{
+  const parts=['解答','单选','多选','填空'].map((kind,tone)=>{
+   const questions=paper.items.filter(r=>format(paper,r)===kind).map(row=>({
+    label:'第 '+row[0]+' 题 · '+row[1],tone,original:{paper,row,kind}
+   }));
+   return node(kind+'题',questions,tone);
+  });
+  return node(paper.short,parts.filter(n=>n.children.length),i);
+ }),i)));
+ const linkAll=(item,kind,path)=>{
+  const link=mapHref(kind,path);
+  if(item.card&&!readingList.has(item.card.id))readingList.set(item.card.id,link);
+  if(item.original)paperLinks.set(item.original.paper.id+':'+item.original.row[0],link);
+  item.children?.forEach((c,i)=>linkAll(c,kind,[...path,i]));
+ };
+ for(const k of ['k','c','p'])linkAll(tree[k],k,[]);
+ return tree;
+
 }
 const mapHref=(kind,trail=[])=>[mapRoot,kind,...trail].join('/');
 function drawWires(){
@@ -240,12 +274,21 @@ function mapBoard(current,kind,path){
  const branch=(item,i)=>{
   const url=mapHref(kind,path.concat(i));
   const preview=(item.children||[]).slice(0,3);
-  const flag=item.card||item.pick?'练一题':'展开';
+  const flag=item.original?'看真题步骤':item.card||item.pick?'练一题':'展开';
   return `<section class="sm-branch ${i%2?'sm-right':'sm-left'}" style="--branch:${tagColors[item.tone%9]}">
    <a href="${url}" class="sm-name" aria-label="${flag} · ${text(item.label)}"><span>${text(item.label)}</span>${icon('right')}</a>
    ${preview.length?`<div class="sm-tips">${preview.map((v,j)=>`<a href="${url}/${j}">${text(v.label)}</a>`).join('')}${item.children.length>preview.length?`<a href="${url}" class="sm-more">更多</a>`:''}</div>`:''}</section>`;
  };
  return `<div class="sm-tree ${children.length<=3?'sm-few':''}"><svg class="sm-wires" aria-hidden="true"></svg><h2 class="sm-hub">${text(current.label)}</h2>${children.map(branch).join('')}</div>`;
+}
+const families=new Map(),readingList=new Map(),paperLinks=new Map();
+const allExamples=new Map(window.SZ.cards.map(c=>[c.id,c]));
+function referenceWarning(paper,row){
+ const key=paper.id+':'+parseInt(row[0],10);
+ return window.SZ.review.notes[key]||'';
+}
+function stepText(s){
+ return '<div class="rv-steps">'+s.split(/(?<=。)(?=.)/u).map(v=>`<p>${text(v)}</p>`).join('')+'</div>';
 }
 function sourceNote(current){
  const seen=new Set(),refs=[];
@@ -253,18 +296,81 @@ function sourceNote(current){
   const key=paper.id+':'+row[0];
   if(seen.has(key))continue;
   seen.add(key);
-  refs.push(`<a href="?model=real&view=teacher#papers/${paper.id}">${text(paper.short)} · ${kind}题 · 第 ${text(row[0])} 题</a>`);
+  refs.push(`<a href="${paperLinks.get(key)}">${text(paper.short)} · ${kind}题 · 第 ${text(row[0])} 题　›</a>`);
  }
- return `<details class="sm-sources"><summary>在哪些真题里考过？</summary>${refs.join('')}</details>`;
+ return refs.length?`<details class="sm-sources"><summary>看真题怎么做（${refs.length}）</summary>${refs.join('')}</details>`:'';
+}
+function linkCard(key){
+ const c=allExamples.get(key);
+ if(!c)return '';
+ const dest=readingList.get(key)||'?model=prep&view=teacher#card/'+key;
+ return `<a href="${dest}">${text(c.name)}　›</a>`;
+}
+function paperQuestion(current){
+ const {paper,row,kind}=current.original,key=paper.id+':'+row[0];
+ const warning=referenceWarning(paper,row);
+ const source=paper.year>=2021&&paper.year<=2025||paper.id==='h2006u'?paper.alt:paper.url;
+ return `<div class="sm-example rv-original"><div class="s-info">${text(paper.short)} · ${kind}题 · 第 ${text(row[0])} 题</div>
+ <h2>${text(row[1])}</h2>
+ <div class="rv-nav"><a href="${text(paper.url)}" target="_blank" rel="noopener">${paper.archive?'查看原题重排版':'打开原卷'} ↗</a>${source&&source!==paper.url?`<a href="${text(source)}" target="_blank" rel="noopener">${paper.id==='h2006u'?'校对来源':'核对用重排版'} ↗</a>`:''}
+ <a href="?model=real&view=teacher#papers/${paper.id}">查看本卷索引</a></div>
+ ${warning?`<div class="rv-care">${text(warning)}</div>`:''}
+ <h3>关键步骤</h3>${stepText(window.SZ.review.tips[key])}
+ <div class="rv-related"><h3>练一道相关题</h3>${row.slice(2).map(linkCard).join('')}</div>
+ </div>`;
+}
+function plot(id){
+ if(id==='bisect'){
+  return `<div class="rv-flow"><b>留下异号的半段</b><div>确认连续、两端异号</div>↓<div>求中点 m，计算 f(m)</div>↓<div>等于 0 或误差达标？</div><div>是　→　输出 m</div><div>否　→　用 m 替换同号端点，回到求中点</div></div>`;
+ }
+ const curves={
+  chartpower:[['x',x=>x],['x²',x=>x*x],['x³',x=>x*x*x],['√x',x=>Math.sqrt(x)],['1/x',x=>1/x]],
+  invgraph:[['2ˣ',x=>2**x],['log₂x',x=>Math.log2(x)],['y＝x',x=>x]],
+  plotbase:[['(1/2)ˣ',x=>.5**x],['2ˣ',x=>2**x]],
+  sinwave:[['sin x',x=>x>=0&&x<=2*Math.PI?Math.sin(x):NaN]]
+ }[id];
+ if(!curves)return '';
+ const sin=id==='sinwave',a=sin?-.55:-2.6,b=sin?6.85:3.4,top=sin?1.55:3.3,bottom=sin?-1.55:-2.7;
+ const x=u=>+(12+256*(u-a)/(b-a)).toFixed(2),y=v=>+(10+(sin?118:256)*(top-v)/(top-bottom)).toFixed(2);
+ const colors=['#275dcc','#aa4807','#0b8162','#9441a8','#a6384a'];
+ let svg=`<path stroke="#8295b1" d="M12 ${y(0)}H268 M${x(0)} 10V${y(bottom)}"/>`;
+ for(const [u,v,label] of (sin?[[Math.PI/2,0,'π/2'],[Math.PI,0,'π'],[3*Math.PI/2,0,'3π/2'],[Math.PI*2,0,'2π'],[0,1,'1'],[0,-1,'−1']]:[[1,0,'1'],[0,1,'1'],[-1,0,'−1'],[0,-1,'−1']])){
+  svg+=`<circle cx="${x(u)}" cy="${y(v)}" r="1.8" fill="#687b98"/><text x="${x(u)+(u?0:-10)}" y="${y(v)+(u?15:4)}" font-size="11" fill="#415672" text-anchor="middle">${label}</text>`;
+ }
+ curves.forEach(([,f],i)=>{
+  let points='',start=true;
+  for(let j=0;j<=550;j++){
+   const t=a+j*(b-a)/550,z=f(t);
+   if(!Number.isFinite(z)||z>top||z<bottom){start=true;continue}
+   points+=(start?'M':'L')+x(t)+' '+y(z);start=false;
+  }
+  svg+=`<path d="${points}" fill="none" stroke="${colors[i]}" stroke-width="2" ${id==='invgraph'&&i===2?'stroke-dasharray="4 4"':''}/>`;
+ });
+ return `<figure class="rv-plot"><svg viewBox="0 0 280 ${sin?143:276}" role="img" aria-label="${curves.map(e=>e[0]).join('、')} 的函数图像">${svg}</svg><figcaption>${curves.map(([name],i)=>`<span style="color:${colors[i]}">━ ${name}</span>`).join('')}</figcaption></figure>`;
 }
 function exampleCard(current){
- const c=current.card;
- return `<div class="sm-example"><div class="s-info">${text(c.key)} · 同类例题</div><h2>${text(c.name)}</h2><p class="sm-sum">${text(c.q)}</p>
+ const c=current.card,method=families.get(c.id),m=c.methods[0];
+ const other=method?.[0].filter(k=>k!==c.id&&readingList.has(k))||[];
+ const label=c.added?'原创补充练习':current.refs.length?'真题相关练习':'基础练习';
+ return `<div class="sm-example"><div class="s-info">${text(current.level||c.key)} · ${label}</div><h2>${text(c.name)}</h2><p class="sm-sum">${text(c.q)}</p>
  <details class="s-work"><summary>${icon('bulb')}看提示 ${icon('down')}</summary><div>${text(c.cue)}</div></details>
- <h3>选一种解法看步骤</h3>
- ${c.methods.map((m,i)=>`<details class="s-work sm-how"><summary>${i+1}. ${text(m.title)}${icon('down')}</summary>
- <ol>${m.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol><div class="s-result"><b>答案　</b>${text(c.a)}</div><div class="s-tip"><b>容易出错　</b>${text(m.pitfall)}</div></details>`).join('')}
- ${sourceNote(current)}</div>`;
+ <details class="s-work sm-how"><summary>看解题步骤 ${icon('down')}</summary>
+ <ol>${m.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>${plot(c.id)}
+ <div class="s-result"><b>答案　</b>${text(c.a)}</div><div class="s-tip"><b>容易出错　</b>${text(m.pitfall)}</div></details>
+ ${method?`<details class="rv-same"><summary>换个问法，怎么认出来？</summary><h3>${text(method[1])}</h3>
+ ${['看到','记住','动手','检查'].map((label,i)=>`<p><b>${label}</b>${text(method[i+2])}</p>`).join('')}
+ ${other.length?`<div class="rv-related">${other.map(linkCard).join('')}</div>`:''}</details>`:''}
+ ${sourceNote(current)}
+ ${!c.added?`<div class="rv-alt"><a href="?model=${current.refs.length?'real':'prep'}&view=teacher#card/${c.id}">看其他解法 ›</a></div>`:''}</div>`;
+}
+function moreLinks(kind,path,current){
+ if(current.card||current.original)return '';
+ if(kind==='c')return `<div class="rv-note">按高中数学必修和选择性必修整理，另列拓展和实践。练习为教学示例，不能代替完整课题研究。<a target="_blank" rel="noopener" href="${text(window.SZ.review.standard)}">查看课标 ↗</a></div>`;
+ if(kind==='p')return '<div class="rv-note">先打开原卷读题，再对照关键步骤。早年部分解答题合并展示各问，题卡为相关练习。</div>';
+ if(kind==='b')return '<div class="rv-nav rv-bottom"><a href="#learn/mind/m">看全部大题解法 ›</a></div>';
+ const sub=kind==='k'&&path.length&&path[0]<8?'/'+path[0]:'';
+ const focus=kind==='k'&&path[0]===1&&path[1]===1?'<a href="#learn/mind/c/1/2/0">五种幂函数图像 ›</a><a href="#learn/mind/c/1/4/0">指数和对数互逆 ›</a>':'';
+ return `<div class="rv-nav rv-bottom">${path.length?'':'<a class="rv-start" href="#learn/mind/b">大题先练 ›</a>'}<a href="#learn/mind/p">按年份找真题 ›</a><a href="#learn/mind/c${sub}">${sub?'本章课标补充':'课标补充'} ›</a>${focus}</div>`;
 }
 function mindScreen(format){
  if(!charts)charts=makeCharts(format);
@@ -272,7 +378,7 @@ function mindScreen(format){
   paused={title:document.title,origin:wrap().dataset.original,hash:wrap().dataset.exercise,nodes:[...wrap().childNodes],scroll:scrollY};
  }
  const [,,raw,...segments]=location.hash.split('/');
- const kind=Object.hasOwn(mapTabs,raw)?raw:'k';
+ const kind=Object.hasOwn(charts,raw)?raw:'k';
  const path=[],trail=[charts[kind]];
  let current=charts[kind];
  for(const seg of segments){
@@ -293,16 +399,18 @@ function mindScreen(format){
   $('#lesson').insertAdjacentHTML('beforeend',sourceNote(current));
   return;
  }
- const note=current.card?'先试着做，真题出处在下方。':'2000—2026 年高考真题 · 点分支继续看';
+ const reading=!!(current.card||current.original);
+ const heading=kind==='b'?'大题先练':kind==='c'?'课标补充':kind==='p'?'真题关键步骤':'思维导图';
+ const note=kind==='b'?'从两套题库里都常见的解法开始，选一道试试。':current.card?'先自己试一遍，卡住再看提示。':current.original?'对照原卷，先想第一步。':kind==='c'?(current.goal?current.level+' · '+current.goal:'按知识点补基础 · 练习不计入真题考频'):kind==='p'?'选年份、试卷、题型，再点题号。':'2000—2026 年高考真题 · 点分支继续看';
  const crumbs=path.length?`<div class="sm-crumb"><a class="sm-up" href="${back}">${icon('back')}上一级</a>
  ${path.length>1?`<a href="${mapHref(kind)}">回总图</a>`:''}</div>`:'';
  document.title=current.label+' · 思维导图';
- wrap().classList.toggle('sm-reading',!!current.card);
- wrap().innerHTML=header+`<article class="sm-panel"><div class="sm-heading"><div><h1>思维导图</h1><p>${note}</p></div>
+ wrap().classList.toggle('sm-reading',reading);
+ wrap().innerHTML=header+`<article class="sm-panel"><div class="sm-heading"><div><h1>${heading}</h1><p>${text(note)}</p></div>
  <div class="sm-tabs">${Object.entries(mapTabs).map(([key,label])=>`<a href="${mapHref(key)}" ${key===kind?'aria-current="page"':''}>${label}</a>`).join('')}</div></div>
- ${crumbs}${current.card?exampleCard(current):mapBoard(current,kind,path)}</article>
- <div class="s-foot"><a class="s-library" href="?model=real&view=teacher#mind${kind==='k'?'':kind==='m'?'/solve':'/exam'}">教师资料 ${icon('right')}</a></div>`;
- if(!current.card){
+ ${crumbs}${current.original?paperQuestion(current):current.card?exampleCard(current):mapBoard(current,kind,path)}${moreLinks(kind,path,current)}</article>
+ <div class="s-foot"><a class="s-library" href="?model=real&view=teacher#mind${kind==='k'||kind==='c'?'':kind==='m'||kind==='b'?'/solve':'/exam'}">教师资料 ${icon('right')}</a></div>`;
+ if(!reading){
   drawWires();
   watchSize=new ResizeObserver(drawWires);
   watchSize.observe($('.sm-tree'));
