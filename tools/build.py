@@ -309,6 +309,14 @@ assert sum(len(q['parts']) for q in compact['fresh'].values())==30
 assert sum(q.split(':')[0] in recent for q in focus)==9
 
 
-s=json.dumps(dict(shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+students=json.loads((data/'students.json').read_text('utf8'))
+lesson_ids=[v for _,items in students['order'] for v in items.split()]
+assert set(lesson_ids)==students['small'].keys()==compact['cards'].keys()
+assert len(lesson_ids)==len(set(lesson_ids))
+for name,*prompts in students['small'].values():
+    assert name and len(prompts)==2 and all(len(z)==5 and z[1]!=z[2] and all(z) for z in prompts)
+assert sorted(k for k,_ in students['big'])==sorted(compact['fresh'])
+print('学生练习',len(lesson_ids),'题',len(lesson_ids)*2,'步','大题',len(students['big']))
+s=json.dumps(dict(students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

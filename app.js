@@ -6,7 +6,7 @@ const P=allPapers.filter(p=>real?p.kind==='高考真题':p.year>=2023);
 const mapped=new Set(P.flatMap(p=>p.items.flatMap(r=>r.slice(2))));
 const C=allCards.filter(c=>real?mapped.has(c.id):!c.legacy);
 const G=window.SZ.groups.slice(0,real?9:8);
-const otherURL=(hist,path='#map')=>'?model='+(hist?'real':'prep')+path;
+const otherURL=(hist,path='#map')=>'?model='+(hist?'real':'prep')+(window.studentPractice.library?'&view=teacher':'')+path;
 const modeName=real?'历年真题':'课改后备考';
 document.body.classList.add(real?'realSet':'prep');
 const otherName=real?'课改后备考':'历年真题';
@@ -285,6 +285,8 @@ function selectCard(id,savePlace=true){
 function route(){
  const [page,id]=location.hash.slice(1).split('/');
  if(dlg.open)dlg.close();
+ if(window.studentPractice.route(page,id)){mode='learn';return}
+ $('#logo').href='#learn'+(page==='solve'&&modelBy.has(id)?'/'+id:'');
  const ref=page==='big'&&id==='all'?location.hash.split('/')[3]:id;
  if(real&&page==='reduce'&&id==='fresh'){location.replace(otherURL(false,location.hash));return}
  if(real&&page==='train'&&id==='test'){location.replace(otherURL(false,location.hash));return}

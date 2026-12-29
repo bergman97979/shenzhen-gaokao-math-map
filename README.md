@@ -1,12 +1,18 @@
 # 开卷数学 · 深圳高考数学
 
-[历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#map)　[课改后备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#map)　[真题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind)　[按卷面题型展开](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind/exam)
+[学生练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/#learn)
+
+直接点一个答案，卡住可看提示。右上角“选题”能换章节，或切到一次只做一问的大题。页底“教师资料”打开对应的详细解法和原资料库。无需登录，不保存学习记录。
+
+## 教师资料
+
+[历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#map)　[课改后备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#map)　[真题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#mind)　[按卷面题型展开](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#mind/exam)
 
 两个入口各有题型地图、解题模型、试卷索引和大题拆解。“另开对照”可在另一个浏览器窗口或标签页打开另一套资料。无需登录，不保存学习记录。临时收藏只在当前页面保留。
 
 ## 精简备考
 
-[深圳备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce)　[历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#reduce)　[12 道代表题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/picks/balance/1)　[条件决策树](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/tree)　[12 道迁移练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/fresh/1)
+[深圳备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#reduce)　[历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#reduce)　[12 道代表题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#reduce/picks/balance/1)　[条件决策树](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#reduce/tree)　[12 道迁移练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#reduce/fresh/1)
 
 建议先选一份清单，按题号回看代表题，再做相应的原创题。辨别练习可限定在所选模型里，判断时保留全部可选分支。答完一道再展开第一行和失误提醒。“共同方法”列出不同章节能共用的 9 种做法和 9 类检查。
 
@@ -28,7 +34,7 @@
 
 ## 大题训练
 
-[深圳备考路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train)　[历史真题路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#train)　[逐问切换](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train/path)　[22 道原创盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train/test/1)
+[深圳备考路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#train)　[历史真题路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#train)　[逐问切换](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#train/path)　[22 道原创盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#train/test/1)
 
 两套路线各选 30 个起点，名单不同。按用到的关系推导其他公式，单独练习其适用条件和取等情形。原有的模型卡留作查阅。统计按同一条参考解法中的模型编号计算，第一步只看首条记录的首个模型，整题覆盖须包含每条记录中全部模型。旧卷有整题合记的情况。题库用于挑选路线，也用于统计覆盖，不能把结果换算成预期分数。
 
@@ -47,9 +53,9 @@
 
 ## 大题解题模型
 
-[两套都常用的 27 个模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve/common)　[历年真题模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#solve)　[课改后备考模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve)　[真题模型导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind/solve)
+[两套都常用的 27 个模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#solve/common)　[历年真题模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#solve)　[课改后备考模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#solve)　[真题模型导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#mind/solve)
 
-按数学关系和实际操作归并，每个模型有识别、公式、操作、避错四项。题面条件、代入步骤和后续组合在卡片下方展开。[配方求最值](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve/F14)可以对照 2024 年高考第 18 题第 1 问和深圳一模第 17 题第 1 问。考法对照表可从考法反查模型，试卷索引可逐题展开。
+按数学关系和实际操作归并，每个模型有识别、公式、操作、避错四项。题面条件、代入步骤和后续组合在卡片下方展开。[配方求最值](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#solve/F14)可以对照 2024 年高考第 18 题第 1 问和深圳一模第 17 题第 1 问。考法对照表可从考法反查模型，试卷索引可逐题展开。
 
 | 范围 | 解答题 | 整题及小问记录 | 涉及考法 | 模型 | 先学 |
 |---|---:|---:|---:|---:|---:|
@@ -64,7 +70,7 @@
 
 ## 历年真题
 
-只收深圳普通高考适用的数学真题，含全部选做题。27 年共 41 份，883 个原题号，1,114 条题号及小问记录。对应 205 个知识点、356 种考法、747 套同型例题解法。可直接查 [255 道解答题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#big) 或在 [试卷索引](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#papers) 输入“2016 文科 17”。
+只收深圳普通高考适用的数学真题，含全部选做题。27 年共 41 份，883 个原题号，1,114 条题号及小问记录。对应 205 个知识点、356 种考法、747 套同型例题解法。可直接查 [255 道解答题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#big) 或在 [试卷索引](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real&view=teacher#papers) 输入“2016 文科 17”。
 
 | 年份 | 卷别 | 份数 |
 |---|---|---:|
@@ -81,7 +87,7 @@
 
 ## 课改后备考
 
-按 [广东省普通高中课程实施方案](https://www.szgm.gov.cn/gmwtjy/gkmlpt/content/8/8982/mpost_8982697.html)，以 2020 年秋季入学、2023 年参加高考的学生为第一届。共 20 份资料，517 条题号及小问记录。收录 438 种题型、911 套解法，含基础拓展。另有 [18 道原创综合题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#big/practice/1) 与 [14 道选择填空自测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#big/quick/1)。
+按 [广东省普通高中课程实施方案](https://www.szgm.gov.cn/gmwtjy/gkmlpt/content/8/8982/mpost_8982697.html)，以 2020 年秋季入学、2023 年参加高考的学生为第一届。共 20 份资料，517 条题号及小问记录。收录 438 种题型、911 套解法，含基础拓展。另有 [18 道原创综合题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#big/practice/1) 与 [14 道选择填空自测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep&view=teacher#big/quick/1)。
 
 - 默认考频按 2023–2026 年 4 套适用真题和 5 套深圳调研整卷计算，每卷同一考法只计一次。可单看真题或深圳调研。
 - 2023 年深圳二模只收解答题，2026 年深圳二模部分依据命题说明和评分标准。两份节选和 9 份校卷可以查阅，不计入考频。2023 年深圳一模尚未核齐。
@@ -90,6 +96,8 @@
 高频表示在当前统计范围中占比至少 50%，中频至少 25% 且不足 50%，低频大于零且不足 25%。只在选样外出现的列入其他卷。风险标签按检查项的数量编排。频率描述样本，风险标签供检查步骤用。内容未由教师逐题独立审校。
 
 ## 构建
+
+学生版的 84 道小题和 12 道大题取自现有练习。分步问题、提示和选题顺序在 `data/students.json`，题干和解析在 `data/decisions.json`。直接打开首页、原精简备考首页或具体的解题模型链接会先展示学生练习。在网址中指定 `view=teacher` 可直接打开资料库。
 
 - `data/knowledge.txt`、`data/hist-keys.txt` 和 `data/cards-*.txt` 保存知识点、题型、例题、解法及易错点。
 - `data/archive.json` 保存 2000–2020 年的卷别、来源、题号、考法和大题思路。`data/papers.json` 与 `data/index.txt` 保存近年真题和深圳卷。`data/practice.json`、`data/quick.json` 为原创练习。
