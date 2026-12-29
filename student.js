@@ -12,6 +12,7 @@ const firstHash=location.hash.slice(1).split('/');
 const direct=(page,id='')=>page==='solve'&&has(id)||page==='reduce'&&(!id||id==='mini'||id==='fresh');
 const library=param.get('view')==='teacher'||!!(firstHash[0]&&firstHash[0]!=='learn'&&!direct(...firstHash));
 const symbol={
+ mind:'M2 10h6v5H2zM16 3h6v5h-6zM16 16h6v5h-6zM8 12.5h4V5.5h4M12 12v6.5h4',
  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
  done:'M5 12l4 4 10-10', right:'M5 12h14m-6-6 6 6-6 6',close:'M6 6l12 12M6 18 18 6',
  back:'M20 12H4m6-6-6 6 6 6', down:'M6 9l6 6 6-6',
@@ -75,7 +76,7 @@ function shell(id,content,ref){
  document.body.dataset.mode='learn';
  document.body.classList.remove('hasCard','hasPaper');
  const teacher='?model='+bank+'&view=teacher'+ref;
- wrap().innerHTML=`<div class="s-bar"><a href="#learn" class="s-brand">${icon('book')}深圳高考数学</a><button type="button" id="chooseLesson">${icon('grid')}选题</button></div>
+ wrap().innerHTML=`<div class="s-bar"><a href="#learn" class="s-brand">${icon('book')}深圳高考数学</a><div class="sm-entry"><a href="#learn/mind">${icon('mind')}思维导图</a><button type="button" id="chooseLesson">${icon('grid')}选题</button></div></div>
  <article id="lesson">${content}</article>
  <div class="s-foot"><a class="s-library" href="${teacher}">教师资料 ${icon('right')}</a></div>`;
  $('#chooseLesson').onclick=()=>chooser(id);
@@ -115,7 +116,7 @@ function twoSteps(id,again){
    <details class="s-work" ${helped?'open':''}><summary>看完整过程 ${icon('down')}</summary><div>${solution}</div></details>
    <div class="s-row"><button type="button" class="s-link" id="retryStep">重做这题</button>
    <a class="s-go" href="${nextLink}">${retry?'换个数字再试试':'下一题'} ${icon('right')}</a></div>`;
-   $('#retryStep').onclick=()=>twoSteps(id,again);
+   $('#retryStep').onclick=()=>wrap().classList.contains('sm-reading')?route('learn','mind'):twoSteps(id,again);
    focusAt($('.s-finish'));
    return;
   }
@@ -169,18 +170,173 @@ function longQuestion(i,j){
   };
  };
 }
-function route(page,id){
+
+// Build the student diagrams from the historical papers, regardless of the active bank.
+const mapRoot='#learn/mind';
+const mapTabs={k:'按知识点',e:'按题型',m:'按解法'};
+const tagColors=['#285fc7','#087e73','#9155ae','#ac5a1e','#395aa7','#167b8b','#8d4779','#386d41','#636782'];
+let charts,paused,watchSize;
+function makeCharts(format){
+ const data=window.SZ;
+ const named=new Map(data.cards.map(c=>[c.id,c]));
+ const refs=new Map(),used=new Map();
+ const store=(map,id,ref)=>{if(!map.has(id))map.set(id,[]);map.get(id).push(ref)};
+ for(const paper of data.papers){
+  if(paper.kind!=='高考真题')continue;
+  for(const row of paper.items){
+   const ref={paper,row,kind:format(paper,row)};
+   for(const id of row.slice(2))store(refs,id,ref);
+   for(const id of data.models.byRow[paper.id+':'+row[0]]?.[0]||[])store(used,id,ref);
+  }
+ }
+ const all=Array.from(named.values()).filter(c=>refs.has(c.id));
+ const node=(label,children,tone)=>({label,children,tone});
+ const group=(cs,name,child)=>Array.from(new Set(cs.map(c=>c[name]))).map(k=>{
+  const ls=cs.filter(c=>c[name]===k);
+  return node(name==='g'?data.groups[k]:k,child(ls),ls[0].g);
+ });
+ const types=(cs,form)=>cs.map(c=>({label:c.name,tone:c.g,card:c,refs:refs.get(c.id).filter(x=>!form||x.kind===form)}));
+ const keys=(cs,f)=>group(cs,'key',v=>types(v,f));
+ const knowledge=group(all,'g',gs=>group(gs,'topic',cs=>keys(cs)));
+ const byForm=['解答','单选','多选','填空'].map((f,i)=>{
+  const filtered=all.filter(c=>refs.get(c.id).some(r=>r.kind===f));
+  return node(f+'题',group(filtered,'g',cs=>keys(cs,f)),[1,0,2,3][i]);
+ });
+ const groups={
+  F:[['求导与最值',1,4],['方程与不等式',5,10],['切线与代数运算',11,16],['条件与函数性质',17,20],['应用题与复数',21,24]],
+  N:[['通项与递推',1,6],['求和与变化规律',7,10],['整数与分组',11,14]],
+  T:[['解三角形',1,4],['化简与图像',5,10]],
+  G:[['向量与空间位置',1,6],['立体图形的度量',7,10],['直线与圆',11,13],['圆锥曲线',14,18],['坐标与动点',19,21]],
+  P:[['计数与概率',1,7],['期望与分布',8,10],['统计与推断',11,14]]
+ };
+ const byMethod=topics.map(([label,list],i)=>{
+  const letter=list[0][0],tone=[3,1,2,4,6][i];
+  const clusters=groups[letter].map(([name,min,max])=>node(name,list.filter(id=>used.has(id)&&+id.slice(1)>=min&&+id.slice(1)<=max)
+   .map(id=>({label:small[id][0],pick:id,tone,refs:used.get(id)})),tone));
+  return node(label,clusters.filter(c=>c.children.length),tone);
+ });
+ return {k:node('深圳高考数学',knowledge),e:node('高考题型',byForm),m:node('大题解法',byMethod)};
+}
+const mapHref=(kind,trail=[])=>[mapRoot,kind,...trail].join('/');
+function drawWires(){
+ const tree=$('.sm-tree');
+ if(!tree)return;
+ const box=tree.getBoundingClientRect();
+ const hub=$('.sm-hub').getBoundingClientRect();
+ const narrow=matchMedia('(max-width:720px)').matches;
+ const paths=[...tree.querySelectorAll('.sm-branch')].map(b=>{
+  const r=b.getBoundingClientRect(),left=b.classList.contains('sm-left');
+  const x=(left?r.right:r.left)-box.left,y=r.top-box.top+r.height/2;
+  const a=(narrow?hub.left+hub.width/2:left?hub.left:hub.right)-box.left;
+  const h=(narrow?hub.bottom:hub.top+hub.height/2)-box.top;
+  const mid=(a+x)/2;
+  const bend=narrow?`V ${y-12} Q ${a} ${y} ${x} ${y}`:`C ${mid} ${h} ${mid} ${y} ${x} ${y}`;
+  return `<path d="M ${a} ${h} ${bend}" stroke="${narrow?'#99afcf':b.style.getPropertyValue('--branch')}"/>`;
+ });
+ $('.sm-wires').innerHTML=paths.join('');
+}
+function mapBoard(current,kind,path){
+ const children=current.children;
+ const branch=(item,i)=>{
+  const url=mapHref(kind,path.concat(i));
+  const preview=(item.children||[]).slice(0,3);
+  const flag=item.card||item.pick?'练一题':'展开';
+  return `<section class="sm-branch ${i%2?'sm-right':'sm-left'}" style="--branch:${tagColors[item.tone%9]}">
+   <a href="${url}" class="sm-name" aria-label="${flag} · ${text(item.label)}"><span>${text(item.label)}</span>${icon('right')}</a>
+   ${preview.length?`<div class="sm-tips">${preview.map((v,j)=>`<a href="${url}/${j}">${text(v.label)}</a>`).join('')}${item.children.length>preview.length?`<a href="${url}" class="sm-more">更多</a>`:''}</div>`:''}</section>`;
+ };
+ return `<div class="sm-tree ${children.length<=3?'sm-few':''}"><svg class="sm-wires" aria-hidden="true"></svg><h2 class="sm-hub">${text(current.label)}</h2>${children.map(branch).join('')}</div>`;
+}
+function sourceNote(current){
+ const seen=new Set(),refs=[];
+ for(const {paper,row,kind} of current.refs.slice().sort((a,b)=>b.paper.year-a.paper.year)){
+  const key=paper.id+':'+row[0];
+  if(seen.has(key))continue;
+  seen.add(key);
+  refs.push(`<a href="?model=real&view=teacher#papers/${paper.id}">${text(paper.short)} · ${kind}题 · 第 ${text(row[0])} 题</a>`);
+ }
+ return `<details class="sm-sources"><summary>在哪些真题里考过？</summary>${refs.join('')}</details>`;
+}
+function exampleCard(current){
+ const c=current.card;
+ return `<div class="sm-example"><div class="s-info">${text(c.key)} · 同类例题</div><h2>${text(c.name)}</h2><p class="sm-sum">${text(c.q)}</p>
+ <details class="s-work"><summary>${icon('bulb')}看提示 ${icon('down')}</summary><div>${text(c.cue)}</div></details>
+ <h3>选一种解法看步骤</h3>
+ ${c.methods.map((m,i)=>`<details class="s-work sm-how"><summary>${i+1}. ${text(m.title)}${icon('down')}</summary>
+ <ol>${m.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol><div class="s-result"><b>答案　</b>${text(c.a)}</div><div class="s-tip"><b>容易出错　</b>${text(m.pitfall)}</div></details>`).join('')}
+ ${sourceNote(current)}</div>`;
+}
+function mindScreen(format){
+ if(!charts)charts=makeCharts(format);
+ if($('#lesson')&&!wrap().classList.contains('sm-page')){
+  paused={title:document.title,origin:wrap().dataset.original,hash:wrap().dataset.exercise,nodes:[...wrap().childNodes],scroll:scrollY};
+ }
+ const [,,raw,...segments]=location.hash.split('/');
+ const kind=Object.hasOwn(mapTabs,raw)?raw:'k';
+ const path=[],trail=[charts[kind]];
+ let current=charts[kind];
+ for(const seg of segments){
+  if(!/^\d+$/.test(seg)||!current.children?.[+seg])break;
+  path.push(+seg);current=current.children[+seg];trail.push(current);
+ }
+ const back=mapHref(kind,path.slice(0,-1));
+ const toExercise=paused?.hash||'#learn';
+ const header=`<div class="s-bar"><a href="#learn" class="s-brand">${icon('book')}深圳高考数学</a><a class="sm-return" href="${text(toExercise)}">${icon('back')}返回练习</a></div>`;
+ document.body.dataset.mode='learn';
+ document.body.classList.remove('hasCard','hasPaper');
+ wrap().classList.add('sm-page');
+ if(current.pick){
+  twoSteps(current.pick,false);
+  wrap().classList.add('sm-page','sm-reading');
+  $('.s-bar').outerHTML=header;
+  $('#lesson').insertAdjacentHTML('afterbegin',`<a href="${back}" class="sm-up">${icon('back')}返回导图</a>`);
+  $('#lesson').insertAdjacentHTML('beforeend',sourceNote(current));
+  return;
+ }
+ const note=current.card?'先试着做，真题出处在下方。':'2000—2026 年高考真题 · 点分支继续看';
+ const crumbs=path.length?`<div class="sm-crumb"><a class="sm-up" href="${back}">${icon('back')}上一级</a>
+ ${path.length>1?`<a href="${mapHref(kind)}">回总图</a>`:''}</div>`:'';
+ document.title=current.label+' · 思维导图';
+ wrap().classList.toggle('sm-reading',!!current.card);
+ wrap().innerHTML=header+`<article class="sm-panel"><div class="sm-heading"><div><h1>思维导图</h1><p>${note}</p></div>
+ <div class="sm-tabs">${Object.entries(mapTabs).map(([key,label])=>`<a href="${mapHref(key)}" ${key===kind?'aria-current="page"':''}>${label}</a>`).join('')}</div></div>
+ ${crumbs}${current.card?exampleCard(current):mapBoard(current,kind,path)}</article>
+ <div class="s-foot"><a class="s-library" href="?model=real&view=teacher#mind${kind==='k'?'':kind==='m'?'/solve':'/exam'}">教师资料 ${icon('right')}</a></div>`;
+ if(!current.card){
+  drawWires();
+  watchSize=new ResizeObserver(drawWires);
+  watchSize.observe($('.sm-tree'));
+ }
+ window.scrollTo(0,0);
+}
+
+
+function route(page,id,format){
  $('#dialog').classList.remove('s-menu');
+ watchSize?.disconnect();
+ if(page==='learn'&&id==='mind'){mindScreen(format);return true}
+ wrap().classList.remove('sm-page','sm-reading');
+ if(paused&&(paused.hash===location.hash||paused.origin===location.hash)){
+  wrap().replaceChildren(...paused.nodes);
+  wrap().dataset.exercise=paused.hash;
+  document.title=paused.title;
+  window.scrollTo(0,paused.scroll);paused=null;
+  return true;
+ }
+ paused=null;
  if(page!=='learn'&&(library||page&&!direct(page,id)))return false;
+ wrap().dataset.original=location.hash;
  const [, ,k,part]=location.hash.slice(1).split('/');
  if(page==='learn'&&id==='big'||page==='reduce'&&id==='fresh'){
   let i=page==='learn'?Number(k)-1:big.findIndex(([key])=>key===shortlists.prep.balance.practice.list[Number(k)-1]);
   if(!Number.isInteger(i)||i<0||i>=big.length)i=0;
   const j=Number(part)-1;
+  wrap().dataset.exercise='#learn/big/'+(i+1)+'/'+(Number.isInteger(j)&&j>=0&&j<fresh[big[i][0]].parts.length?j+1:1);
   longQuestion(i,Number.isInteger(j)&&j>=0&&j<fresh[big[i][0]].parts.length?j:0);
  }else{
   let key=id;
   if(page==='reduce'&&id==='mini')key=has(k)?k:has(part)?part:'P06';
+  wrap().dataset.exercise=learnLink(has(key)?key:homeId)+(page==='learn'&&k==='again'?'/again':'');
   twoSteps(has(key)?key:homeId,page==='learn'&&k==='again');
  }
  return true;

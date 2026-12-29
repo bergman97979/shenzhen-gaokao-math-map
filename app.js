@@ -285,7 +285,7 @@ function selectCard(id,savePlace=true){
 function route(){
  const [page,id]=location.hash.slice(1).split('/');
  if(dlg.open)dlg.close();
- if(window.studentPractice.route(page,id)){mode='learn';return}
+ if(window.studentPractice.route(page,id,format)){mode='learn';return}
  $('#logo').href='#learn'+(page==='solve'&&modelBy.has(id)?'/'+id:'');
  const ref=page==='big'&&id==='all'?location.hash.split('/')[3]:id;
  if(real&&page==='reduce'&&id==='fresh'){location.replace(otherURL(false,location.hash));return}
