@@ -3,7 +3,7 @@ from pathlib import Path
 import sys, base64
 root=Path(__file__).resolve().parents[1]
 def content(name): return (root/name).read_text(encoding='utf8')
-html=content('index.html').replace('?v=5','')
+html=content('index.html').replace('?v=6','')
 for f in ['figures.js','app.js','data.js']:
     html=html.replace('<script src="'+f+'"></script>','<script>'+content(f)+'</script>')
 html=html.replace('<link rel="manifest" href="manifest.webmanifest">','')

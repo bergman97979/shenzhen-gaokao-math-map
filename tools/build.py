@@ -157,6 +157,53 @@ for hist,expected in [(True,(486,235,79)),(False,(247,195,76))]:
 M['common']=sorted(set.intersection(*priorities))
 assert [len(s) for s in priorities]+[len(M['common'])]==[40,34,27]
 
-s=json.dumps(dict(models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+# One question contributes at most once. Retain the sequence of its indexed parts.
+training=json.loads((data/'training.json').read_text('utf8'))
+byq={}
+for p in papers:
+    if not p['complete']:continue
+    for item in p['items']:
+        no=item[0]
+        k=p['id']+':'+no
+        if k not in large:continue
+        key=p['id']+':'+re.match(r'\d+',no)[0]
+        byq.setdefault(key,[]).append(M['byRow'][k][0])
+def qset(hist):
+    names={p['id'] for p in papers if p['complete'] and (p['kind']=='高考真题' if hist else p['year']>=2023)}
+    return {k:rr for k,rr in byq.items() if k.split(':')[0] in names}
+assert set(training['switches'])==set(qset(False))
+for k,triggers in training['switches'].items():
+    assert len(triggers)==len(byq[k]) and all(t.strip() for t in triggers),k
+assert len(training['drills'])==22 and len({d['stem'] for d in training['drills']})==22
+for d in training['drills']:
+    assert d['source'] in training['switches'] and len(d['parts'])>=2
+    for q,route,trigger,start,answer in d['parts']:
+        assert all(s.strip() for s in [q,route,trigger,start,answer]) and set(route.split())<=M['defs'].keys()
+for k,(parents,*parts) in training['derive'].items():
+    assert k in M['defs'] and parents and set(parents)<=M['defs'].keys() and len(parts)==5 and all(parts)
+for i,mode in enumerate(['real','prep']):
+    plan=training[mode]
+    sample=qset(i==0)
+    start,extra=set(plan['base']),set(plan['extra'])
+    assert len(start)==len(plan['base'])==30 and not start&extra and len(extra)==len(plan['extra'])
+    assert all(set(training['derive'][k][0])<=start for k in extra)
+    targets=start|extra
+    assert priorities[i]<=targets<=set.union(*[set(sum(rs,[])) for rs in sample.values()])
+    def measure(mset,subset):
+        return [sum(steps[0][0] in mset for steps in subset.values()),
+                sum(set(steps[0])<=mset for steps in subset.values()),
+                sum(set(sum(steps,[]))<=mset for steps in subset.values()),len(subset)]
+    scores=[measure(ks,sample) for ks in (priorities[i],start,targets)]
+    print('整题核算',mode, scores)
+    if i==1:
+        assert scores==[[39,35,28,46],[30,26,12,46],[41,38,37,46]]
+        assert measure(targets,{k:r for k,r in sample.items() if k.startswith('n')})==[19,16,16,21]
+        holes={k for k,r in sample.items() if not set(sum(r,[]))<=priorities[i]}
+        assert len(holes)==18 and holes<={d['source'] for d in training['drills']}
+        assert len([k for k in holes if len(set(sum(sample[k],[]))-priorities[i])==1])==12
+print('逐问切换',sum(map(len,training['switches'].values())),'推导',len(training['derive']),'实战',len(training['drills']),'小问',sum(len(q['parts']) for q in training['drills']))
+
+
+s=json.dumps(dict(training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

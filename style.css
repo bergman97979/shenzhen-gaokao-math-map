@@ -216,3 +216,109 @@ body{font-size:16px}.method ol{font-size:16px}.methods .method:last-child:nth-ch
 #modelDetail h2 em{flex:none;white-space:nowrap}
 .mFour section:nth-child(2) div{line-break:normal;text-wrap:pretty}
 @media(max-width:740px){.mGrid{padding-bottom:25vh}#modelDetail h2{gap:8px}#modelDetail h2 em{font-size:15px}.mIntro .actions a{font-size:13px}}
+
+/* 大题训练 */
+.trainHead,.trainTabs,.trainActs,.scopeTabs,.scoreTitle,.trainHeading,.pathTop,.focusCards article>div,.pairNav,.derRefs>div,.lessonLinks,.howLinks,.blindTools,.guess,.deriveFrom{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.trainHead,.scoreTitle,.trainHeading,.pathTop,.focusCards article>div{justify-content:space-between}
+.trainHead{padding:24px 0 20px}.trainHead p,.trainHeading p{font-size:13px;margin-top:4px}
+.trainTabs{background:#e7ecf5;border-radius:13px;padding:4px;gap:3px}
+.trainTabs a{font-size:14px;line-height:1.5;border-radius:10px;padding:9px 18px;color:#4a5c75;white-space:nowrap;font-weight:550}
+.trainTabs a.chosen,.trainTabs a:hover{background:white;color:var(--blue);box-shadow:0 2px 7px #192e5310}
+.trainWrap{padding-bottom:45px;line-height:1.73;overflow-wrap:anywhere}
+.duo,.dGrid,.trialWrap{display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;gap:18px}
+.duo>.panel,.deriveCard,.blindCard,.blindAside,.seeds{padding:clamp(18px,2vw,34px)}
+.duo .strategy{background:linear-gradient(120deg,#fff 12%,var(--light));position:relative;overflow:hidden}
+.strategy .eyebrow,.deriveCard .eyebrow{font-size:13px;color:var(--blue);font-weight:650;letter-spacing:.07em}
+.strategy h2,.deriveCard h2{font-size:clamp(23px,2.1vw,34px);line-height:1.45;margin:10px 0}
+.strategy h2{font-size:clamp(26px,2.3vw,39px)}
+.strategy p,.deriveCard .cue,.blindAside p,.seed p,.chainNote small{color:#526680;font-size:14px}
+.trainActs{margin-top:21px;gap:12px 20px;font-weight:550;font-size:14px}
+.strongAction{display:inline-block;background:var(--blue);color:white;padding:10px 19px;border-radius:10px;white-space:nowrap}
+.strongAction:hover{color:white;filter:brightness(.92)}
+.scopeTabs{gap:6px 9px}.scopeTabs button,.pathTop button,#solveTrial,.blindTools button{font-size:13px;border:1px solid var(--line);color:#52617a;background:white;border-radius:9px;padding:5px 12px;white-space:nowrap}
+.scopeTabs button[aria-pressed=true],.scopeTabs button:hover,.pathTop button,#solveTrial,.blindTools button:hover,.blindTools button[aria-expanded=true]{border-color:var(--light);color:var(--blue);background:var(--light);font-weight:600}
+.scoreTitle{margin-top:14px}.trainWrap small{color:var(--muted);font-size:12px}
+.compare{min-width:0;width:100%;border-collapse:collapse;text-align:center;font-size:14px;margin-top:8px}
+.compare th,.compare td{font-size:inherit;border:0;padding:7px 4px;line-height:1.45;text-align:center;font-weight:500;background:none}
+.compare tr{border-bottom:1px solid var(--line)}.compare thead th{color:var(--muted);font-size:13px}
+.compare th:first-child{text-align:left}.compare td{font-size:16px;font-weight:620}
+.compare td small{font-size:12px;font-weight:400}
+.compare tr:last-child td,.compare tbody tr:last-child th{color:var(--blue);background:var(--light);font-weight:650}
+.compare th:first-child{padding-left:9px}
+.scoreText,.scopeExplain{font-size:13px;margin-top:10px}.scopeExplain summary,.minute summary,.showCase summary{cursor:pointer;color:var(--blue);font-weight:550}
+.scopeExplain p{margin-top:7px}.trainHeading{margin:28px 0 14px;align-items:flex-end}.trainHeading a{font-size:14px}.trainHeading h2{font-size:20px}
+.focusCards,.seedGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.focusCards article{display:flex;flex-direction:column;padding:18px;min-width:0}.focusCards h3{line-height:1.5;margin:6px 0 16px;font-size:16px}
+.focusCards article>div{font-size:13px;margin-top:auto}.seedGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;margin-top:16px}
+.seed{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:17px 0}
+.seed>span{font-size:12px;line-height:24px;color:var(--muted)}.seedName{font-weight:650}.seed p{margin-top:4px}
+.lessonLinks,.howLinks{font-size:13px;gap:5px 13px;margin-top:7px}.lessonLinks a{color:var(--teal)}.lessonLinks a:hover,.qLink:hover,.mtag:hover,.howLinks a:hover{text-decoration:underline}
+.howLinks{padding:12px;margin:8px 0 18px;border-radius:10px;background:var(--light)}
+.recall .howLinks{display:none}
+.dGrid{grid-template-columns:clamp(275px,26vw,380px) minmax(0,1fr);align-items:start}
+.dIndex{position:sticky;top:16px;display:flex;max-height:max(460px,calc(100dvh - 285px));flex-direction:column}
+.dIndex h2{padding:19px;font-size:16px}.dIndex select{margin:14px;font-size:14px;padding:9px;max-width:calc(100% - 28px)}
+.dIndexList{position:relative;overflow:auto;border-top:1px solid var(--line);padding:7px;scrollbar-width:thin}
+.dIndexList a{display:block;color:var(--ink);padding:12px 14px;border-radius:10px;margin-bottom:3px}
+.dIndexList a.on,.dIndexList a:hover{color:var(--blue);background:var(--light)}
+.dIndexList b,.dIndexList small{display:block;line-height:1.55}.dIndexList a.on small{color:var(--blue)}.dIndexList b{margin:3px 0;font-size:14px}
+.deriveCard h2{font-size:24px}.deriveFrom{font-size:14px;margin:16px 0 21px;gap:8px}
+.mtag{display:inline-block;background:var(--light);color:var(--blue);padding:5px 10px;border-radius:7px;font-size:13px}
+.derStep{display:flex;align-items:baseline;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.derStep>b,.blindPart h3>span:first-child,.numDot{display:inline-grid;place-items:center;flex:none;min-width:27px;height:27px;font-size:14px;color:white;background:var(--blue);border-radius:9px}
+.derStep p,.minute p,.switchRow p,.revealPart,.revealPart p{font-size:16px;margin-top:5px;color:#2c415c;line-height:1.85}
+.minute{background:var(--light);border-radius:11px;padding:18px;margin:8px 0 20px}.minute details{font-size:14px;margin-top:10px}
+.derRefs h3{margin-bottom:5px}.qLink{font-size:13px}
+.pairNav{margin-bottom:14px;font-size:13px}.pairNav a{color:var(--blue);border:1px solid var(--line);background:white;padding:7px 12px;border-radius:9px}
+.pathTop{color:var(--muted);font-size:14px}.pathTop button{font-size:13px;padding:6px 10px}
+.pathArticle h2{font-size:21px}.routeStatus{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 22px}
+.routeStatus>div{padding:12px 15px;background:#f5f7fb;border-radius:11px}.routeStatus small{margin-right:12px}.routeStatus b{font-size:14px}.hitDone{color:var(--teal)}
+.switchRow{position:relative;display:flex;gap:15px;padding-top:21px}
+.switchRow>div:last-child{flex:1;min-width:0}
+.switchRow:has(+.switchRow):before{content:"";position:absolute;top:48px;bottom:-22px;left:13px;width:2px;background:#dce4f0}
+.stepCaption{color:var(--blue);font-size:13px;line-height:27px}.switchRow h3{font-size:17px;margin-top:5px}
+.switchRow .switchCue{font-size:15px}.switchCue strong{font-size:13px;margin-right:10px;color:var(--teal)}
+.showCase,.chainNote{padding:12px 15px;border-radius:10px;background:#f5f7fb;font-size:14px;margin-top:12px}
+.showCase p{font-size:15px}.chainNote{background:var(--light)}.chainNote small{display:block;margin-top:4px}
+.trialWrap{grid-template-columns:minmax(0,1fr) clamp(250px,23vw,360px);align-items:start;max-width:1380px;margin:auto}
+.blindAside ol{padding-left:1.4em;margin:14px 0;color:#344963;line-height:1.8}.blindAside li{margin-bottom:10px}.blindAside p{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:13px}
+.plainStem{color:var(--ink);font-size:18px;line-height:1.9;margin:20px 0}
+.blindPart{padding:21px 0;border-top:1px solid var(--line)}
+.blindPart h3{display:flex;align-items:baseline;gap:11px;font-size:16px}
+.blindPart label{display:block;font-size:13px;color:var(--muted);margin:10px 0}
+.blindPart textarea{display:block;width:100%;font-family:inherit;font-size:16px;line-height:1.6;color:var(--ink);padding:10px 13px;border:1px solid #d6deea;background:#fafbfd;border-radius:10px;resize:vertical;margin-top:6px}
+.blindPart textarea:focus{outline:2px solid var(--blue);background:white}.blindTools{gap:8px}
+.revealPart{background:#f3f6fb;border-radius:10px;margin-top:12px;padding:12px 16px}
+.revealPart.opening{background:var(--light);color:var(--blue);font-weight:550}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.guess button{height:100%;background:white;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.guess button.goodPick{color:#046451;background:#deeee7;border-color:#90bbae}.guess button.tryPick{color:#905623;border-color:#e3c9a8;background:#fff5e7}
+#testSource{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}#testPick{font-size:14px;padding:6px 10px}
+@media(min-width:741px) and (max-width:1050px){.bar{gap:20px}nav{gap:16px;font-size:14px}.barRight{gap:10px}#logo{font-size:17px}.barRight #about span{display:none}}
+@media(max-width:1100px){.focusCards,.seedGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){
+ .duo,.dGrid,.trialWrap{grid-template-columns:1fr}
+ .trainTabs a{padding-inline:11px}.dIndex{position:static;max-height:none}
+ .dIndexList{display:flex;align-items:stretch;gap:5px;overflow-x:auto}.dIndexList a{flex:0 0 212px;padding:9px 10px;margin:0}.dIndexList b{font-size:13px}
+ .dIndex h2{padding:11px 15px;font-size:14px}.dIndex select{margin:10px}
+ .pairNav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}.pairNav a{padding:5px 9px}
+ .trialWrap{max-width:none}.blindAside ol{margin-bottom:0}
+}
+@media(max-width:740px){
+ .trainHead{padding:14px 0 11px;gap:10px}.trainHead h1{font-size:22px}.trainHead p{margin-top:1px;font-size:12px}
+ .trainTabs{width:100%;gap:1px}.trainTabs a{flex:1;text-align:center;font-size:13px;padding:8px 0}
+ .trainWrap{line-height:1.67}.duo,.dGrid,.trialWrap{gap:12px}.duo>.panel,.seeds,.deriveCard,.blindCard,.blindAside{padding:16px}
+ .strategy h2{font-size:24px}.strategy h2 br{display:block}.trainActs{gap:8px 13px;margin-top:14px;font-size:13px}.strongAction{padding:8px 13px}
+ .compare,.compare thead th,.compare td{font-size:12px}.compare th,.compare td{padding:7px 1px}
+ .compare th:first-child{padding-left:2px}.compare td small{font-size:10px}
+ .scopeTabs{gap:6px}.scopeTabs button,.blindTools button{padding:6px 9px;font-size:12px}
+ .trainHeading{gap:5px;margin:19px 0 12px}.trainHeading h2,.deriveCard h2{font-size:18px}
+ .focusCards{gap:8px}.focusCards article{padding:12px}
+ .focusCards article>div{gap:6px;font-size:12px}.focusCards h3{font-size:14px}.seedGrid,.guess{grid-template-columns:1fr}
+ .seed{padding:13px 0}.derStep p,.minute p,.switchRow p,.revealPart,.revealPart p,.switchRow .switchCue{font-size:15px}
+ .derStep,.switchRow{gap:10px}.routeStatus{gap:7px;margin:12px 0}.routeStatus>div{padding:9px}.routeStatus small{display:block}
+ .pathTop{gap:5px;font-size:13px}.pathTop button{font-size:12px}.plainStem{font-size:16px}.blindPart h3{font-size:15px}
+ .blindTools{display:grid;grid-template-columns:1fr 1fr}.blindTools button{text-align:center;font-size:13px}
+ .blindPart{padding:15px 0}.revealPart{padding:10px}.switchRow h3{font-size:15px}
+}
+@media(max-width:370px){nav{font-size:12px;gap:2px}.trainTabs a{font-size:12px}.trainWrap .pathTop{font-size:12px}.focusCards{grid-template-columns:1fr}.trainActs{font-size:12px}}
+@media print{.trainHead,.trainActs,.dIndex,.scoreBox button,.pairNav,.blindAside,.blindTools,.pathTop button,.howLinks,.scopeTabs,#testPick,.lessonLinks,.blindPart textarea{display:none!important}.duo,.dGrid,.trialWrap{display:block}.blindPart,.switchRow,.derStep,.field,.seed{break-inside:avoid}.trainWrap .panel{border:0;box-shadow:none}}

@@ -78,7 +78,7 @@ const refsFor=c=>real?picked(c).filter(x=>sample().includes(x.p)):c.sources;
 const countedRows=x=>x.rows.filter(r=>!form||format(x.p,r)===form);
 
 function showModels(){
- const path=['papers','big','solve'].includes(mode)?'#'+mode:'#map';
+ const path=['papers','big','solve','train'].includes(mode)?'#'+mode:'#map';
  const pair=[['历年真题','2000–2026','27 年 · 41 份真题'],['课改后备考','2023–2026','真题 · 深圳调研 · 校卷']];
  $('#models').innerHTML=join(pair,([label,years,caption],i)=>`<a class="mdl ${real===(i===0)?'selected':''}" href="${otherURL(i===0,path)}" ${real===(i===0)?'aria-current="page"':''}><span><b>${label}</b> <em>${years}</em></span><small>${caption}</small></a>`)+`<a class="popout" aria-label="另开${otherName}" title="在新窗口打开${otherName}" target="_blank" rel="noopener" href="${otherURL(!real,path)}">${I('link',17)}<span>另开对照</span></a>`;
  const a=$('nav a[href*="#mind"]');
@@ -134,7 +134,7 @@ function top(){
 function criteria(){return `<select aria-label="统计范围" id="scope">${Object.entries(scopes).map(([k,[n,l]])=>option(k,n+' · '+countP(form?l.filter(p=>p.items.some(r=>format(p,r)===form)):l)+' '+unit,scope)).join('')}</select>`}
 function renderMap(){
  $('#main').innerHTML=`<section class="intro"><div><h1>深圳高考数学<span>题型地图</span></h1>
- <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法 <i></i> <a href="#solve">大题先学 ${mainSet.length} 个模型 →</a></p></div>
+ <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法 <i></i> <a href="#train">大题训练 · 从 30 个模型开始 →</a></p></div>
  <div class="search">${I('search',21)}<input id="search" type="search" autocomplete="off" placeholder="搜题目线索，如「二倍角」「焦点弦」" aria-label="全库搜索" value="${esc(s)}"><kbd>/</kbd></div></section>
  <section class="workspace">
  <aside id="tree" class="panel"></aside>
@@ -246,7 +246,7 @@ function showPapers(){
 }
 function guide(){
  modal('数据说明',`<div class="read">
- <h3>两套题库分开计算</h3>
+ <h3>频率与训练顺序</h3><p>解题模型按完整样本中出现的年数或卷数排序。大题训练另列两套 30 个基础模型，配合推导和逐题切换。统计一题时，要求这道题全部索引记录中标注的模型都在所选范围内。原有的整题和小问粒度不同，覆盖量不能当作得分率。原创题只作练习，草稿不保存。</p><h3>两套题库分开计算</h3>
  <p>「历年真题」收录深圳考生适用的普通高考数学卷。2000–2006 年每年一份，2007–2015 年广东卷、2016–2020 年全国Ⅰ卷均按文、理两份收录，2021–2026 年恢复同卷。共 27 年 41 份，选做题也归入索引。每年只统计一次同一考法，文理卷任一命中即可。可单看文科或理科加同卷年份。导图只从这些真题取材。</p>
  <p>「课改后备考」从 2023 届起算。广东从 2020 年秋季高一开始实施新课程，首届于 2023 年参加高考。新高考于 2021 年实施，数学卷在 2024 年调整为 19 题。默认统计 2023–2026 年 4 份真题和 5 份深圳调研整卷。2023 年二模仅收解答题，2026 年二模部分依据命题说明。两份节选与 9 份校卷供查阅，不计入考频。2023 年一模暂未核齐。</p>
  <p>${ext('https://www.szgm.gov.cn/gmwtjy/gkmlpt/content/8/8982/mpost_8982697.html','广东高中课程实施方案')}　${ext('https://edu.sina.com.cn/exam/2006-08-04/175148985.html','2007 年广东高考方案')}　${ext('https://gzzk.gz.gov.cn/gkck/gkckxx/wjtz/content/post_5085867.html','2016 年起使用全国卷')}　${ext('https://eea.gd.gov.cn/attachment/0/330/330714/2282155.pdf#page=9','广东高考改革说明')}　${ext('https://szeb.sz.gov.cn/attachment/1/1713/1713627/12781791.pdf#page=3','广东 2026 招生规定')}</p>
@@ -286,12 +286,13 @@ function route(){
  const [page,id]=location.hash.slice(1).split('/');
  if(dlg.open)dlg.close();
  const ref=page==='big'&&id==='all'?location.hash.split('/')[3]:id;
+ if(real&&page==='train'&&id==='test'){location.replace(otherURL(false,location.hash));return}
  if(!real&&page==='mind'){location.replace(otherURL(true,location.hash));return}
  if(real&&page==='big'&&['practice','quick','city'].includes(id)){location.replace(otherURL(false,location.hash));return}
  if((page==='papers'||page==='big')&&ref&&!paper(ref)&&allPapers.some(p=>p.id===ref)){location.replace(otherURL(!real,location.hash));return}
  if(page==='card'&&id&&!indexed.has(id)&&allCards.some(c=>c.id===id)){location.replace(otherURL(!real,location.hash));return}
  const prev=mode;
- mode=['papers','mind','big','solve'].includes(page)?page:'map';
+ mode=['papers','mind','big','solve','train'].includes(page)?page:'map';
  document.body.classList.remove('hasCard','hasPaper');top();
  document.title='开卷数学 · '+modeName+' · 深圳高考数学';from='';
  if(mode==='papers'){
@@ -299,7 +300,7 @@ function route(){
    else clearP();
    papersPage();
    const a=$('.paperRow.active');if(a&&a.offsetParent)a.scrollIntoView({block:'nearest'});
- }else if(mode==='solve')solvePage(id);else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
+ }else if(mode==='train')trainPage();else if(mode==='solve')solvePage(id);else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
  else{
   if(page==='card'&&indexed.has(id)){
    if(real&&prev==='mind'){scope='core';clearMap()}
@@ -414,7 +415,7 @@ const solveList=uniq(solveRows.flatMap(x=>x.ids)).map(id=>{
 const modelBy=new Map(solveList.map(o=>[o.id,o])),mainSet=solveList.filter(o=>o.core);
 const countedSolve=solveRows.filter(x=>x.p.complete),starts=countedSolve.filter(x=>modelBy.get(x.ids[0]).core);
 const solveLabel=['怎么识别','用什么公式','怎么操作','怎么避免失误'];
-const solverMenu=()=>`<div class="actions">${real?'<a href="#mind/solve">模型导图</a>':''}<a href="#solve/types">考法对照表</a>${printButton()}</div>`;
+const solverMenu=()=>`<div class="actions"><a href="#train">先学路线 →</a>${real?'<a href="#mind/solve">模型导图</a>':''}<a href="#solve/types">考法对照表</a>${printButton()}</div>`;
 function learnPath(keys,here='',seq=true){
  return `<span class="mPath">${keys.map((k,i)=>`${i&&seq?'<i>→</i>':''}${k===here?'<b>'+k+' '+esc(defs[k][0])+'</b>':'<a href="#solve/'+k+'">'+k+' '+esc(defs[k][0])+'</a>'}`).join('')}</span>`;
 }
@@ -463,7 +464,7 @@ function contentFor(o,list){
  return `<div class="mTop"><span>${themes[id[0]]}　/　${common.has(id)?'两套先学':o.core?'先学':'专项'}　·　${n?n+' / '+sampleN+' '+unit:'仅补充卷'}</span><button id="mTest">${selfTest?'显示公式和步骤':'遮住公式和步骤'}</button></div>
  <h2><em>${id}</em>${esc(name)}</h2>
  <div class="mFour">${join([cue,expr,how,warn],(s,i)=>`<section><b>${solveLabel[i]}</b><div>${math(s)}</div></section>`)}</div>
- <div class="mNav">${sibling(i-1,'← 上一个')}<a href="#solve/types/${id}">对照 ${cards.length} 种考法</a>${sibling(i+1,'下一个 →')}</div>
+ ${trainingLink(id)}<div class="mNav">${sibling(i-1,'← 上一个')}<a href="#solve/types/${id}">对照 ${cards.length} 种考法</a>${sibling(i+1,'下一个 →')}</div>
  <section class="mExamples"><div class="row"><h3>${rows.length>1?'换个问法，怎样代入':'这道题怎样代入'}</h3><small>${rows.length} 条 · ${first.length} 条先用它</small></div>
  ${join(front,x=>rowSample(x,id))}
  ${more.length?`<details class="mMore"><summary>查看其余 ${more.length} 条应用</summary>${join(more,x=>rowSample(x,id))}</details>`:''}</section>`;
@@ -648,6 +649,7 @@ function bigPage(){
  <div class="bigList">${join(matches,x=>`<a class="paperRow ${x===cur?'active':''}" href="#big/${selected||'all'}/${x.n}/${x.s.id}"><small>${esc(x.s.short)} · 第 ${x.n} 题</small><b>${esc(x.title)}</b></a>`)}</div></div>
  <article class="panel bigView"><div class="row"><span>${esc(s.short)} · 第 ${n} 题</span>${ext(s.url,'看原卷')}</div>
  <h2>${esc(title)}</h2>
+ ${s.complete?`<div class="howLinks"><a href="#train/path/${s.id}:${n}">逐问练习模型切换 →</a>${originalAt(s.id+":"+n)?`<a href="${urlTest(originalAt(s.id+":"+n))}">练一道同类原创题 ↗</a>`:""}</div>`:""}
  <div class="steps">${join([['第一步',first],['往下做',next],['检查与换路',check]],([label,copy])=>`<div><b>${label}</b><p>${math(copy)}</p></div>`)}</div>
  <h3>${rows.length>1?'分小问看解法':'这道题用到的方法'}</h3>
  ${join(rows,([name,txt,...keys])=>`<div class="piece"><b>${esc(name)}</b><section><p>${esc(txt)}</p>${join(keys,k=>`<a href="#card/${k}">${esc(indexed.get(k).name)} <small>${indexed.get(k).methods.length} 种解法</small></a>`)}${rowModels(s,name,true)}</section></div>`)}
@@ -655,6 +657,201 @@ function bigPage(){
  const active=$('.bigList .active'),list=$('.bigList');
  if(active){list.scrollTop=active.offsetTop-list.offsetTop-list.clientHeight/3;list.scrollLeft=active.offsetLeft-list.offsetLeft-10}
 }
+
+// Study routes are independent of the frequency filter on the model reference pages.
+const training=window.SZ.training, curriculum=training[real?'real':'prep'];
+const basics=curriculum.base, buildOn=curriculum.extra, fullPath=[...basics,...buildOn], oldPriority=mainSet.map(o=>o.id);
+const mName=id=>defs[id][0], mTag=(k,isRoot=false)=>`<a class="mtag ${isRoot?'org':''}" href="#solve/${k}"><b>${k}</b> ${esc(mName(k))}</a>`;
+const derivesOf=k=>buildOn.filter(t=>training.derive[t][0].includes(k));
+const routeCases=regular.flatMap(p=>p.big.map(([n,title])=>{
+ const key=p.id+':'+n,rows=solveRows.filter(x=>x.p===p&&baseNo(x.r)===Number(n)),ids=rows.flatMap(x=>x.ids),need=uniq(ids);
+ const pairs=uniq(ids.slice(1).map((k,i)=>ids[i]+' '+k).filter(k=>k.split(' ')[0]!==k.split(' ')[1]));
+ return {p,n,key,title,rows,ids,pairs,need,old:need.filter(k=>!oldPriority.includes(k)),miss:need.filter(k=>!fullPath.includes(k)),uses:need.filter(k=>buildOn.includes(k))};
+}));
+const originalAt=key=>training.drills.findIndex(t=>t.source===key)+1;
+const paired=Object.entries(training.pairs).map(([k,[title,note]])=>({k,title,note,items:routeCases.filter(x=>x.pairs.includes(k))})).filter(v=>v.items.length).sort((a,b)=>b.items.length-a.items.length);
+const urlTest=(n=1)=>real?otherURL(false,'#train/test/'+n):'#train/test/'+n;
+const qLink=t=>`<a class="qLink" href="#train/path/${t.key}">${esc(t.p.short)} · 第 ${t.n} 题 ↗</a>`;
+const trainTab=(view,txt,on)=>`<a class="${view===on?'chosen':''}" href="${view==='test'?urlTest():'#train'+(view?'/'+view:'')}">${txt}</a>`;
+function trainHeader(view){
+ document.title=({path:'组合切换',test:'原创盲练',derive:'公式推导'}[view]||'大题训练')+' · '+modeName;
+ return `<section class="trainHead"><div><h1>大题训练</h1><p>${real?'27 年 · 41 份高考真题':'2023–2026 · 4 份高考真题与 5 份深圳调研整卷'}</p></div>
+ <div class="trainTabs">${trainTab('','先学 30',view)}${trainTab('derive','公式推导',view)}${trainTab('path','组合切换',view)}${trainTab('test',real?'原创盲练 ↗':'原创盲练',view)}</div></section>`;
+}
+function trainingLink(k){
+ const targets=derivesOf(k),isBranch=buildOn.includes(k);
+ const refs=routeCases.filter(t=>t.need.includes(k));
+ if(!refs.length&&!targets.length&&!isBranch)return '';
+ return `<div class="howLinks">${isBranch?`<a href="#train/derive/${k}">从 ${training.derive[k][0].join('、')} 推出这一步 →</a>`:''}${join(targets,id=>`<a href="#train/derive/${id}">推导 ${id} · ${esc(mName(id))} →</a>`)}${refs.length?`<a href="#train/path/${refs[0].key}/${k}">看 ${refs.length} 道整题怎么切换 →</a>`:''}</div>`;
+}
+const countsFor=(list,codes)=>[list.filter(t=>codes.includes(t.ids[0])).length,list.filter(t=>t.rows[0].ids.every(k=>codes.includes(k))).length,list.filter(t=>t.need.every(k=>codes.includes(k))).length];
+const planNames=['原先学组 '+oldPriority.length,'只用基础 30','基础 30 ＋ 推导 '+buildOn.length];
+const syllabus=[oldPriority,basics,fullPath];
+function tableFor(cases){
+ const n=cases.length;
+ return `<table class="compare"><thead><tr><th>训练范围</th><th>能起手</th><th>覆盖首问</th><th>覆盖整题</th></tr></thead><tbody>${join(syllabus,(s,i)=>`<tr><th>${planNames[i]}</th>${join(countsFor(cases,s),n1=>`<td>${n1}<small>/${n}</small></td>`)}</tr>`)}</tbody></table>`;
+}
+function mapsFor(cases){
+ const gap1=cases.filter(t=>t.old.length===1);
+ const use=gap1.filter(t=>!t.miss.length);
+ return `<div class="scoreTitle"><h2>能走到哪一步</h2><small>${cases.length} 道整题</small></div>${tableFor(cases)}<div class="scoreText">${gap1.length?`原先学组有 <b>${gap1.length}</b> 道只缺一个模型。练完推导，其中 <b>${use.length}</b> 道的标注步骤全部覆盖。`:''}</div>`;
+}
+function trialOverview(){
+ const gaps=routeCases.filter(t=>t.old.length===1),eligible=gaps.filter(t=>!t.miss.length);
+ const exposed=real?eligible.slice().sort((a,b)=>b.p.year-a.p.year):gaps.filter(t=>t.p.kind==='高考真题');
+ const featured=real?exposed.slice(0,4):exposed.sort((a,b)=>['n25:16','n24:18','n25:18','n26:17'].indexOf(a.key)-['n25:16','n24:18','n25:18','n26:17'].indexOf(b.key));
+ const subs=real?[['全部真题',routeCases],['2021 年起',routeCases.filter(t=>t.p.year>=2021)],['2023 年起',routeCases.filter(t=>t.p.year>=2023)]]:[['全部整卷',routeCases],['高考真题',routeCases.filter(t=>t.p.kind==='高考真题')],['深圳调研',routeCases.filter(t=>t.p.kind!=='高考真题')]];
+ const sampleGaps=routeCases.filter(t=>t.old.length===1);
+ const lesson=(k,i)=>`<div class="seed"><span>${String(i+1).padStart(2,'0')}</span><div><a class="seedName" href="#solve/${k}">${k}　${esc(mName(k))}</a><p>${math(defs[k][1])}</p>
+ ${derivesOf(k).length?`<div class="lessonLinks">${join(derivesOf(k),t=>`<a href="#train/derive/${t}">推到 ${t} · ${esc(mName(t))} ↗</a>`)}</div>`:''}</div></div>`;
+ $('#main').innerHTML=trainHeader('')+`<div class="trainWrap"><div class="duo">
+ <section class="panel strategy"><div class="eyebrow">${real?'历年真题路线':'深圳备考路线'}</div>
+ <h2>先学 30 个模型，<br>再练 ${buildOn.length} 种推导。</h2>
+ <p>${real?'从历年真题的 40 个常用模型中，留下 30 个基础模型。用它们推回另 10 个，再学 7 种延伸用法。':'先学 25 个常用模型，再补距离取等、分离参数、换底求体积、不动点和等可能计数。用这 30 个模型推出原先需要记的 9 种做法，再练 5 种延伸用法。'}</p>
+ <div class="trainActs"><a class="strongAction" href="#train/derive/N07">从错位相减开始 →</a><a href="${urlTest()}">先试一道盲题 ${real?'↗':'→'}</a></div>
+ </section>
+ <section class="panel scoreBox"><div class="scopeTabs">${join(subs,([s],i)=>`<button data-sample="${i}" aria-pressed="${i===0}">${s}</button>`)}</div><div id="scoreBody">${mapsFor(routeCases)}</div>
+ <details class="scopeExplain"><summary>怎么计算 · 只统计已标注的解题步骤</summary><p>每道题只算一次。能起手指第一条记录的第一个模型在名单内，覆盖首问指第一条记录的全部模型在内，覆盖整题要求每一条都齐。旧卷可能整题只编一条记录。三行使用同一批试题，切换范围时名单不变。</p><p>${real?'按整题核算，含历史选做题，同年文理卷分开。':'节选、校卷和原创题不参与计算。'}名单参考了这批题，结果只说明已收题的覆盖。推导要另练，模型齐全不保证解对或得分。</p></details></section></div>
+ <div class="trainHeading"><div><h2>${real?'练一道能补齐的真题':'先补 4 道真题的关键一步'}</h2><p>${real?'按年份从近到远列出实例。':'下面四题都只差一个模型。先看为什么要换方法，再试一道不同题面的新题。'}</p></div><a href="#train/path/gap">查看全部 ${sampleGaps.length} 道只缺一个模型的题 →</a></div>
+ <div class="focusCards">${join(featured,t=>{const k=t.old[0],num=originalAt(t.key);return `<article class="panel"><small>${esc(t.p.short)} · ${t.n} 题</small><h3>${esc(mName(k))}</h3><div><a href="#train/path/${t.key}">组合切换</a><a href="${num&&!real?urlTest(num):'#train/derive/'+k}">${num&&!real?'同类盲练':'看推导'} ↗</a></div></article>`})}</div>
+ <div class="trainHeading"><div><h2>30 个基础模型</h2><p>点模型看四项解法，点下方推导看它还能用在哪些题。</p></div><a href="#solve">查原来的频率组 →</a></div>
+ <section class="panel seeds"><div class="scopeTabs">${join(['',...Object.keys(themes)],k=>`<button data-subject="${k}" aria-pressed="${!k}">${themes[k]||'全部'} ${basics.filter(m=>m.startsWith(k)).length}</button>`)}</div>
+ <div class="seedGrid" id="seeds">${join(basics,lesson)}</div></section></div>`;
+ document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{pressed('[data-sample]',b);$('#scoreBody').innerHTML=mapsFor(subs[Number(b.dataset.sample)][1])});
+ document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{pressed('[data-subject]',b);$('#seeds').innerHTML=join(basics.filter(k=>k.startsWith(b.dataset.subject)),k=>lesson(k,basics.indexOf(k)))});
+}
+function pressed(selector,active){document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(b===active)))}
+function derivation(id){
+ const key=buildOn.includes(id)?id:'N07';
+ const [parents,cue,step1,step2,q,a]=training.derive[key];
+ const refs=routeCases.filter(x=>x.need.includes(key)),num=training.drills.findIndex(t=>t.parts.some(row=>row[1].split(' ').includes(key)))+1;
+ const next=buildOn[(buildOn.indexOf(key)+1)%buildOn.length];
+ $('#main').innerHTML=trainHeader('derive')+`<section class="dGrid trainWrap"><aside class="panel dIndex"><h2>从已会的公式推出</h2>
+ <div class="dIndexList">${join(buildOn,k=>`<a class="${k===key?'on':''}" href="#train/derive/${k}"><small>${training.derive[k][0].join(' ＋ ')} → ${k}</small><b>${esc(mName(k))}</b></a>`)}</div></aside>
+ <article class="panel deriveCard"><div class="eyebrow">${key}　/　${themes[key[0]]}</div>
+ <h2>${esc(mName(key))}</h2><p class="cue">${math(cue)}</p>
+ <div class="deriveFrom"><b>从这里出发</b>${join(parents,k=>mTag(k,true))}</div>
+ <div class="derStep"><b>1</b><div><h3>写出已知关系</h3><p>${math(step1)}</p></div></div>
+ <div class="derStep"><b>2</b><div><h3>推出要用的式子</h3><p>${math(step2)}</p></div></div>
+ <div class="minute"><h3>试着独立算一次</h3><p>${math(q)}</p><details><summary>核对计算与易错点</summary><p>${math(a)}</p></details></div>
+ <div class="derRefs"><h3>放回整道题</h3><div>${join(refs.slice(0,4),qLink)}${refs.length>4?`<a href="#train/path/${refs[0].key}/${key}">全部 ${refs.length} 道 →</a>`:''}${!refs.length?'此方法可用于补充练习。':''}</div></div>
+ <div class="trainActs"><a href="#solve/${key}">查看模型卡</a>${num?`<a href="${urlTest(num)}">同类盲练 ↗</a>`:''}<a class="strongAction" href="#train/derive/${next}">下一条推导 →</a></div></article></section>`;
+ const active=$('.dIndexList .on'),box=$('.dIndexList');
+ box.scrollTop=active.offsetTop-box.clientHeight/3;box.scrollLeft=Math.max(0,active.offsetLeft-10);
+}
+
+const gapsText=t=>!t.miss.length?'整题覆盖':t.miss.length+' 个专项';
+const trainAction=k=>buildOn.includes(k)?`<a href="#train/derive/${k}">${k} 看推导</a>`:`<a href="#solve/${k}">${k} 看模型</a>`;
+function caseStudy(key,filter){
+ const subset=[
+ ['all','全部整题',routeCases],
+ ['gap','原来只缺一个模型',routeCases.filter(t=>t.old.length===1)],
+ ['gain','新路线能补齐',routeCases.filter(t=>t.old.length&&!t.miss.length)],
+ ['missing','还需要专项',routeCases.filter(t=>t.miss.length)],
+ ['done','基础与推导已覆盖',routeCases.filter(t=>!t.miss.length)],
+ ...(!real?[['gaokao','只看高考真题',routeCases.filter(t=>t.p.kind==='高考真题')],['city','只看深圳调研',routeCases.filter(t=>t.p.kind!=='高考真题')]]:[])];
+ const groups=[...subset,...paired.map(({k,title,items})=>[k.replace(' ','-'),title,items]),
+ ...solveList.map(o=>[o.id,o.id+' '+o.name,routeCases.filter(t=>t.need.includes(o.id))]).filter(x=>x[2].length),
+ ...regular.map(p=>[p.id,p.short,routeCases.filter(t=>t.p===p)])];
+ const active=groups.find(v=>v[0]===(filter||key))||groups[0], [label,heading,items]=active;
+ const item=items.find(t=>t.key===key)||(label==='all'&&items.find(t=>t.key==='n25:16'))||items[0];
+ const n=items.indexOf(item),connect=paired.find(t=>t.k.replace(' ','-')===label);
+ const url=(t)=>'#train/path/'+t.key+'/'+label;
+ const options=ls=>join(ls,([tag,text,list])=>option(tag,text+' · '+list.length,label));
+ const index=groups.length-regular.length;
+ const num=originalAt(item.key),cues=training.switches[item.key];
+ const status=(s,what)=>`<div><small>${what}</small>${s.length?`<b>还缺 ${s.length} 个</b><div class="lessonLinks">${join(s,trainAction)}</div>`:'<b class="hitDone">模型已齐</b>'}</div>`;
+ const line=(x,j)=>`<section class="switchRow"><div class="numDot">${j+1}</div><div><div class="stepCaption">第 ${esc(x.r[0])} 题　·　${j?'接下来':'从哪里开始'}</div>
+ <h3>${math(x.r[1])}</h3>${cues?`<p class="switchCue"><strong>${j?'为什么换这一步':'先看条件'}</strong>${math(cues[j])}</p>`:''}
+ <details class="showCase"><summary>看选用的模型和第一行</summary>${learnPath(x.ids)}<p>${math(x.hint)}</p>
+ <div class="lessonLinks">${join(x.ids.filter(k=>buildOn.includes(k)),k=>`<a href="#train/derive/${k}">${k} 公式怎么推 →</a>`)}</div></details></div></section>`;
+ $('#main').innerHTML=trainHeader('path')+`<section class="trainWrap">
+ <div class="pairNav"><b>反复出现的组合</b>${join(paired.slice(0,3),v=>`<a href="#train/path/${v.k.replace(' ','-')}">${esc(v.title)}　${v.items.length} 题</a>`)}<small>其余组合在下方筛选</small></div>
+ <div class="dGrid"><aside class="panel dIndex"><select id="pathPick" aria-label="筛选整题"><optgroup label="覆盖情况">${options(subset)}</optgroup>
+ <optgroup label="相邻步骤">${options(groups.slice(subset.length,subset.length+paired.length))}</optgroup>
+ <optgroup label="包含某个模型">${options(groups.slice(subset.length+paired.length,index))}</optgroup>
+ <optgroup label="按试卷">${options(groups.slice(index))}</optgroup></select>
+ <div class="dIndexList">${join(items,t=>`<a href="${url(t)}" class="${item===t?'on':''}"><small>${esc(t.p.short)} · ${t.n} 题</small><b>${esc(t.title)}</b><small>${gapsText(t)}${t.old.length===1?'　·　原缺 '+t.old[0]:''}</small></a>`)}</div></aside>
+ <article class="panel deriveCard pathArticle"><div class="pathTop"><span>${esc(item.p.short)} · 第 ${item.n} 题</span><div>${ext(item.p.url,'看原卷')}　<a href="#big/${item.p.id}/${item.n}">看整题解法 ↗</a></div></div>
+ <h2>${esc(item.title)}</h2>
+ ${connect?`<div class="chainNote"><b>${esc(connect.title)}</b>　${math(connect.note)}<small>按同一题所列顺序统计相邻步骤，包含跨小问的切换。同题只计一次。</small></div>`:''}
+ <div class="routeStatus">${status(item.old,'频率组 '+oldPriority.length)}${status(item.miss,'基础 30 ＋ 推导 '+buildOn.length)}</div>
+ <div class="pathTop"><small>${cues?'先想下一行，再点开核对。':'按索引列出所用模型和代入提示。'}　${n+1} / ${items.length}</small><button id="chainShow">展开全部步骤</button></div>
+ ${join(item.rows,line)}
+ <div class="trainActs">${n>0?`<a href="${url(items[n-1])}">← 上一题</a>`:''}${num?`<a href="${urlTest(num)}">练同类原创题 ${real?'↗':'→'}</a>`:''}${n<items.length-1?`<a class="strongAction" href="${url(items[n+1])}">下一题 →</a>`:'<a href="#train">返回先学路线</a>'}</div></article></div></section>`;
+ $('#pathPick').onchange=e=>location.hash='#train/path/'+e.target.value;
+ $('#chainShow').onclick=()=>{const opened=!document.querySelector('.showCase:not([open])');document.querySelectorAll('.showCase').forEach(d=>d.open=!opened);$('#chainShow').textContent=opened?'展开全部步骤':'收起全部步骤'};
+ const current=$('.dIndexList .on'),box=$('.dIndexList');
+ box.scrollTop=current.offsetTop-box.clientHeight/3;box.scrollLeft=Math.max(0,current.offsetLeft-10);
+}
+function freshTask(current){
+ const n=training.drills.length;
+ return 1+(current+Math.floor(Math.random()*(n-1)))%n;
+}
+const alternatives={
+ G16:'G01 G14 G18',G07:'G05 T03 G10',G06:'G04 G03 G05',G05:'G06 G02 G04',G10:'G07 G04 G02',G20:'G16 G01 F13',G17:'G14 G15 G18',
+ F06:'F14 F02 F08',F09:'F13 F06 F11',N04:'N01 N08 N02',N07:'N02 N08 N09',P06:'P05 P07 P02',P04:'P08 P06 P03',P05:'P02 P06 P07',P07:'P06 P05 P04',P13:'P08 P11 P14',T03:'T01 T02 T05',T01:'T02 T05 T09'
+};
+function blindTrial(v){
+ const all=training.drills;
+ let no=Number(v);
+ if(!Number.isInteger(no)||no<1||no>all.length)no=1;
+ const {stem,parts,source}=all[no-1];
+ const pad=n=>String(n).padStart(2,'0');
+ const partView=([q,seq,cue,start,solution],i)=>{
+  const chain=seq.split(' '),first=chain[0];
+  const distract=uniq([...(alternatives[first]||'').split(' '),...solveList.filter(o=>o.id[0]===first[0]).map(o=>o.id)]).filter(k=>k&&modelBy.has(k)&&!chain.includes(k)).slice(0,3);
+  const opts=[...distract];opts.splice((i+no*3)%4,0,first);
+  return `<section class="blindPart"><h3><span>${i+1}</span><b>${math(q)}</b></h3>
+  <label>${i?'前一问能留下什么？写下一行':'先写第一行算式'}<textarea autocomplete="off" autocorrect="off" spellcheck="false" rows="2" placeholder="可以写在纸上，或在这里试算。"></textarea></label>
+  <div class="blindTools"><button data-trial="pick">试选起手模型</button><button data-trial="cue">${i?'提示怎么切换':'看识别提示'}</button><button data-trial="start">核对第一行</button><button data-trial="solution">完整解答</button></div>
+  <div class="revealPart" data-box="pick" hidden><p>哪一个最适合这份参考解法的第一行？</p><div class="guess">${join(opts,k=>`<button data-guess="${k}">${esc(mName(k))}</button>`)}</div><p class="guessMsg" role="status"></p></div>
+  <div class="revealPart" data-box="cue" hidden>${math(cue)}</div>
+  <div class="revealPart opening" data-box="start" hidden>${math(start)}</div>
+  <div class="revealPart" data-box="solution" hidden>${learnPath(chain)}<p><b>落笔</b>　${math(start)}</p><p>${math(solution)}</p>
+   <div class="lessonLinks">${join(chain.filter(k=>buildOn.includes(k)),k=>`<a href="#train/derive/${k}">推导 ${k} ↗</a>`)}</div></div></section>`;
+ };
+ const t=routeCases.find(t=>t.key===source);
+ $('#main').innerHTML=trainHeader('test')+`<section class="trialWrap trainWrap">
+ <article class="panel blindCard"><div class="pathTop"><b>原创题 ${pad(no)} / ${all.length}　·　${parts.length} 问</b>
+ <div><select id="testPick" aria-label="按编号选择原创题">${join(all,(_,i)=>option(i+1,'第 '+pad(i+1)+' 题',no))}</select> <button id="randomTest">随机换题</button></div></div>
+ <p class="plainStem">${math(stem)}</p>
+ ${join(parts,partView)}
+ <div class="trainActs"><button id="solveTrial">展开整题解答</button>${no>1?`<a href="#train/test/${no-1}">← 上一题</a>`:''}<a class="strongAction" href="#train/test/${no%all.length+1}">${no===all.length?'回到第一题':'下一题'} →</a></div>
+ <div id="testSource" hidden><p>查看对应的整题训练　${qLink(t)}</p><small>本题独立编写，用相近方法练习。原卷与练习的题设和答案不同。</small></div>
+ </article><aside class="panel blindAside"><h2>先独立做，再核对</h2>
+ <ol><li>看完整个题干，圈出已知量和目标。</li><li>每问先写一行算式。换问时，先找上问能用的结果。</li><li>卡住再开提示。核对时检查定义域、漏解和等号条件。</li></ol>
+ <p>系统只核对所选模型。合理的解法可能有多种，请把自己的算式与参考步骤对照。</p>
+ <p>无学习记录。离开或换题会清空草稿。</p></aside></section>`;
+ $('#testPick').onchange=e=>location.hash='#train/test/'+e.target.value;
+ $('#randomTest').onclick=()=>location.hash='#train/test/'+freshTask(no);
+ const blocks=[...document.querySelectorAll('.blindPart')];
+ const update=()=>{const shown=blocks.every(b=>!b.querySelector('[data-box="solution"]').hidden);
+  $('#testSource').hidden=!shown;$('#solveTrial').textContent=shown?'收起整题解答':'展开整题解答'};
+ function flip(b,k,state){b.querySelector('[data-box="'+k+'"]').hidden=!state;b.querySelector('[data-trial="'+k+'"]').setAttribute('aria-expanded',String(state))}
+ blocks.forEach((box,i)=>{
+  const first=parts[i][1].split(' ')[0];
+  box.querySelectorAll('[data-trial]').forEach(b=>{
+   b.setAttribute('aria-expanded','false');b.onclick=()=>{flip(box,b.dataset.trial,b.getAttribute('aria-expanded')!=='true');update()};
+  });
+  box.querySelectorAll('[data-guess]').forEach(opt=>opt.onclick=()=>{
+   const k=opt.dataset.guess,ok=k===first;
+   box.querySelectorAll('[data-guess]').forEach(btn=>btn.classList.remove('goodPick','tryPick'));
+   opt.classList.add(ok?'goodPick':'tryPick');
+   box.querySelector('.guessMsg').textContent=ok?'和参考起手相同。'+parts[i][2]:'你选的模型常用在这种情形。'+defs[k][1]+'　再看看本问的条件。'+parts[i][2];
+  });
+ });
+ $('#solveTrial').onclick=()=>{const show=$('#testSource').hidden;blocks.forEach(b=>flip(b,'solution',show));update()};
+}
+function trainPage(){
+ branchHash=location.hash;
+ const [,view,key,filter]=branchHash.split('/');
+ if(view==='derive')return derivation(key);
+ if(view==='path')return caseStudy(key,filter);
+ if(view==='test')return blindTrial(key);
+ trialOverview();
+}
+
 
 window.addEventListener('hashchange',route);
 route();
