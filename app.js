@@ -78,7 +78,7 @@ const refsFor=c=>real?picked(c).filter(x=>sample().includes(x.p)):c.sources;
 const countedRows=x=>x.rows.filter(r=>!form||format(x.p,r)===form);
 
 function showModels(){
- const path=['papers','big'].includes(mode)?'#'+mode:'#map';
+ const path=['papers','big','solve'].includes(mode)?'#'+mode:'#map';
  const pair=[['历年真题','2000–2026','27 年 · 41 份真题'],['课改后备考','2023–2026','真题 · 深圳调研 · 校卷']];
  $('#models').innerHTML=join(pair,([label,years,caption],i)=>`<a class="mdl ${real===(i===0)?'selected':''}" href="${otherURL(i===0,path)}" ${real===(i===0)?'aria-current="page"':''}><span><b>${label}</b> <em>${years}</em></span><small>${caption}</small></a>`)+`<a class="popout" aria-label="另开${otherName}" title="在新窗口打开${otherName}" target="_blank" rel="noopener" href="${otherURL(!real,path)}">${I('link',17)}<span>另开对照</span></a>`;
  const a=$('nav a[href*="#mind"]');
@@ -134,7 +134,7 @@ function top(){
 function criteria(){return `<select aria-label="统计范围" id="scope">${Object.entries(scopes).map(([k,[n,l]])=>option(k,n+' · '+countP(form?l.filter(p=>p.items.some(r=>format(p,r)===form)):l)+' '+unit,scope)).join('')}</select>`}
 function renderMap(){
  $('#main').innerHTML=`<section class="intro"><div><h1>深圳高考数学<span>题型地图</span></h1>
- <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法</p></div>
+ <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法 <i></i> <a href="#solve">大题先学 ${mainSet.length} 个模型 →</a></p></div>
  <div class="search">${I('search',21)}<input id="search" type="search" autocomplete="off" placeholder="搜题目线索，如「二倍角」「焦点弦」" aria-label="全库搜索" value="${esc(s)}"><kbd>/</kbd></div></section>
  <section class="workspace">
  <aside id="tree" class="panel"></aside>
@@ -198,10 +198,10 @@ function detail(){
  box.innerHTML=`<div class="detailTop"><div class="bread">${ctrl('back','',I('back',20),'mback','返回列表')}${path.map((x,i)=>ctrl(['group','topicJump','keyJump'][i],x,esc(x))).join(I('right',12))}</div><div class="tools">
  ${ctrl('bookmark',c.id,I('pin',19),'tool '+(marked?'saved':''),marked?'取消收藏':'收藏题型')}${ctrl('print','',I('print',19),'tool','打印这张题型卡')}</div></div>
  <div class="detailBody">
- ${from?ctrl('sourceBack','',I('back',15)+' 返回'+(from.startsWith('#mind')?'思维导图':from.startsWith('#big/quick')?'选择填空':from.startsWith('#big/practice')?'原创综合题':from.startsWith('#big')?'大题拆解':'试卷索引'),'linkBack'):''}
+ ${from?ctrl('sourceBack','',I('back',15)+' 返回'+(from.startsWith('#solve')?'解题模型':from.startsWith('#mind')?'思维导图':from.startsWith('#big/quick')?'选择填空':from.startsWith('#big/practice')?'原创综合题':from.startsWith('#big')?'大题拆解':'试卷索引'),'linkBack'):''}
  <div class="heading"><h2>${esc(c.name)}</h2>${rank(c)}</div>
  <div class="keyline">${ctrl('refs','',scopes[scope][0]+(form?' · '+form+'题':'')+' '+c.n+' / '+nTotal()+' '+unit+' · '+refs.length+' 份出处 '+I('down',14))}${'　'+uniq(c.sources.flatMap(({p,rows})=>rows.map(r=>format(p,r)+'题'))).join(' / ')}</div>
- ${calendar(c)}${splitStats(c)}<div class="rule"><b>怎么认</b><span>${math(c.cue)}</span></div>
+ ${cardModels(c.id)}${calendar(c)}${splitStats(c)}<div class="rule"><b>怎么认</b><span>${math(c.cue)}</span></div>
  <details class="note"><summary>知识点　${esc(c.key)}</summary>${math(c.note)}</details>
  <section class="example"><div class="row"><b>同型例题 · 原创</b>${ctrl('hide','',I('eye',16)+(hide?' 查看解法':' 先自己做'))}</div>
  <div class="problem">${math(c.q)}</div>${hide?'':window.exampleFigure(c.id)}</section>
@@ -240,7 +240,7 @@ function showPapers(){
  $('#paperView').innerHTML=p?`<div class="paperHead">${ctrl('backPapers','',I('back')+' 试卷列表','mback')}<div class="row"><span class="badge f2">${origin(p)}</span><span>${p.extraSource?ext(p.extraSource,'补充核对')+'　':''}${p.alt?ext(p.alt,'另一来源')+'　':''}${ext(p.url,'打开原始来源')}</span></div>
  <h2>${esc(p.title)}</h2><p>${esc(p.coverage)}${p.archive?' 原卷链接为公开重排版。':''}</p><p>${sample().includes(p)?'本卷计入当前考频。':'本资料不计入当前考频。'} 点击题型可查看同型例题和解法。</p>${(p.big||[]).length?'<a class="goBig" href="#big/'+p.id+'">本卷大题拆解 →</a>':''}</div>
  <div class="sheet"><div class="thead"><b>题号</b><b>考法摘要</b><b>对应题型</b></div>
- ${join(hits(p),([no,desc,...ids])=>`<div class="qrow"><b>${esc(no)}<small>${format(p,[no])}题</small>${format(p,[no])==='解答'&&p.big?.some(v=>Number(v[0])===parseInt(no,10))?'<a class="tiny" href="#big/'+p.id+'/'+parseInt(no,10)+'">拆解 ↗</a>':''}</b><span>${esc(desc)}</span><span class="qrefs">${join(ids,id=>`<a href="#card/${id}">${esc(indexed.get(id).name)}</a>`)}</span></div>`)}
+ ${join(hits(p),([no,desc,...ids])=>`<div class="qrow"><b>${esc(no)}<small>${format(p,[no])}题</small>${format(p,[no])==='解答'&&p.big?.some(v=>Number(v[0])===parseInt(no,10))?'<a class="tiny" href="#big/'+p.id+'/'+parseInt(no,10)+'">拆解 ↗</a>':''}</b><span>${esc(desc)}${rowModels(p,no)}</span><span class="qrefs">${join(ids,id=>`<a href="#card/${id}">${esc(indexed.get(id).name)}</a>`)}</span></div>`)}
 </div>`:'<div class="empty">清除筛选或换一个关键词试试。</div>';
  $('#paperView').scrollTop=0;
 }
@@ -291,7 +291,7 @@ function route(){
  if((page==='papers'||page==='big')&&ref&&!paper(ref)&&allPapers.some(p=>p.id===ref)){location.replace(otherURL(!real,location.hash));return}
  if(page==='card'&&id&&!indexed.has(id)&&allCards.some(c=>c.id===id)){location.replace(otherURL(!real,location.hash));return}
  const prev=mode;
- mode=['papers','mind','big'].includes(page)?page:'map';
+ mode=['papers','mind','big','solve'].includes(page)?page:'map';
  document.body.classList.remove('hasCard','hasPaper');top();
  document.title='开卷数学 · '+modeName+' · 深圳高考数学';from='';
  if(mode==='papers'){
@@ -299,18 +299,18 @@ function route(){
    else clearP();
    papersPage();
    const a=$('.paperRow.active');if(a&&a.offsetParent)a.scrollIntoView({block:'nearest'});
- }else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
+ }else if(mode==='solve')solvePage(id);else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
  else{
   if(page==='card'&&indexed.has(id)){
    if(real&&prev==='mind'){scope='core';clearMap()}
    if(prev==='mind'&&branchHash.startsWith('#mind/exam/')){form=forms[Number(branchHash.split('/')[2])]||'';score()}
-   const link=prev==='papers'?'#papers/'+(focusPaper||''):(prev==='mind'||prev==='big')?branchHash:'';
+   const link=prev==='papers'?'#papers/'+(focusPaper||''):(prev==='mind'||prev==='big'||prev==='solve')?branchHash:'';
    if(!filtered().includes(indexed.get(id))){clearMap();if(real&&!indexed.get(id).n){scope='core';score()}}
    cur=indexed.get(id);from=link;hide=false;document.body.classList.add('hasCard');renderMap();
    const a=$('.result.active');if(a&&a.offsetParent)a.scrollIntoView({block:'nearest'});
   }else{clearMap();renderMap()}
  }
- window.scrollTo(0,0);
+ if(mode==='solve'&&id&&id!=='types'&&id!=='common'&&matchMedia('(max-width:960px)').matches)$('#modelDetail')?.scrollIntoView({block:'start'});else window.scrollTo(0,0);
 }
 function refresh(leaf=false){
  const treeY=$('#tree').scrollTop;
@@ -389,8 +389,150 @@ document.addEventListener('keydown',e=>{
 });
 let branchHash='';
 const printButton=()=>ctrl('print','',I('print',16)+' 打印本页','smallBtn');
+// Model associations on a question are ordered. A type may have other valid approaches.
+const {defs,byRow,byCard:methodLinks}=window.SZ.models;
+const common=new Set(window.SZ.models.common);
+const themes={F:'函数与代数',G:'向量与几何',T:'三角与面积',N:'数列与递推',P:'概率与统计'};
+const solveRows=P.flatMap(p=>p.items.filter(r=>format(p,r)==='解答').map(r=>{
+ const [ids,hint]=byRow[p.id+':'+r[0]];return {p,r,ids,hint};
+}));
+const solveCards=uniq(solveRows.flatMap(x=>idsOf(x.r))).map(k=>indexed.get(k));
+const byCard=Object.fromEntries(solveCards.map(c=>{
+ const uses=solveRows.filter(x=>idsOf(x.r).includes(c.id));
+ const ks=uniq(uses.flatMap(x=>x.ids.filter((m,i)=>methodLinks[c.id].includes(m)||(!i&&x.r[2]===c.id))));
+ return [c.id,ks];
+}));
+const sampleN=countP(regular), minUse=Math.ceil(sampleN/5);
+const distinct=rows=>countP(uniq(rows.filter(x=>x.p.complete).map(x=>x.p)));
+const solveList=uniq(solveRows.flatMap(x=>x.ids)).map(id=>{
+ const rows=solveRows.filter(x=>x.ids.includes(id)),first=rows.filter(x=>x.ids[0]===id);
+ const cards=solveCards.filter(c=>byCard[c.id].includes(id));
+ const [name,cue,expr,how,warn]=defs[id],n=distinct(rows);
+ const text=normalize([id,name,cue,expr,how,warn,themes[id[0]],...cards.map(c=>c.name),...rows.map(({p,r,hint})=>p.short+'第'+r[0]+'题 '+r[1]+' '+hint)].join(' '));
+ return {id,name,cue,expr,how,warn,rows,first,cards,n,n1:distinct(first),core:n>=minUse,text};
+}).sort((a,b)=>b.n-a.n||b.n1-a.n1||a.id.localeCompare(b.id));
+const modelBy=new Map(solveList.map(o=>[o.id,o])),mainSet=solveList.filter(o=>o.core);
+const countedSolve=solveRows.filter(x=>x.p.complete),starts=countedSolve.filter(x=>modelBy.get(x.ids[0]).core);
+const solveLabel=['怎么识别','用什么公式','怎么操作','怎么避免失误'];
+const solverMenu=()=>`<div class="actions">${real?'<a href="#mind/solve">模型导图</a>':''}<a href="#solve/types">考法对照表</a>${printButton()}</div>`;
+function learnPath(keys,here='',seq=true){
+ return `<span class="mPath">${keys.map((k,i)=>`${i&&seq?'<i>→</i>':''}${k===here?'<b>'+k+' '+esc(defs[k][0])+'</b>':'<a href="#solve/'+k+'">'+k+' '+esc(defs[k][0])+'</a>'}`).join('')}</span>`;
+}
+const cardModels=k=>solveCards.some(c=>c.id===k)?`<div class="mBridge"><strong>大题解题模型</strong>${learnPath(byCard[k],'',false)}</div>`:'';
+function sourceNote(p,no){
+ return p.id==='sg'&&[15,16,17,18].includes(parseInt(no,10))?'<small class="caution">该校卷部分公式或图形缺失，按现有题面与解析列式，具体条件请核对原卷。</small>':'';
+}
+function rowModels(p,no,show=false){
+ const data=byRow[p.id+':'+no];if(!data)return '';
+ const [keys,hint]=data;
+ return `<details class="mBridge" ${show?'open':''}><summary>${keys.length>1?'先后用 '+keys.join(' → '):'套用 '+keys[0]} · ${esc(defs[keys[0]][0])}</summary>
+ <span class="mHint">${math(hint)}${sourceNote(p,no)}</span>${learnPath(keys)}</details>`;
+}
+function rowSample({p,r,ids,hint},id){
+ const deep=p.big?.some(b=>Number(b[0])===baseNo(r)),url=deep?'#big/'+p.id+'/'+baseNo(r):'#papers/'+p.id;
+ return `<section class="worked"><div><a href="${url}">${esc(p.short)} · 第 ${esc(r[0])} 题 ↗</a>${p.complete?'':'<small>补充样本</small>'}<a class="checkQ" href="#card/${r[2]}">${esc(indexed.get(r[2]).name)}</a></div>
+ <h4>${math(r[1])}</h4><p><strong>代入</strong>${math(hint)}</p>${sourceNote(p,r[0])}${!id||ids.length>1?learnPath(ids,id):''}</section>`;
+}
+function priorityNote(){
+ return `<details class="mNote"><summary>优先级怎么算</summary><div>在${real?'27 年真题里，同年文理卷合算一年':'4 份真题和 5 份深圳市级调研整卷里，每卷只算一次'}。同一模型在至少五分之一的样本中用过就列入先学，即 ≥ ${minUse} ${unit}。“共同”是两套先学名单的交集，包含在先学组内。先按使用${real?'年份数':'卷数'}排序，再看作为第一步的${real?'年份数':'卷数'}。${real?'历年选做题也算在内，现行备考请切到右侧题库。':'节选与校卷只作例题。'}<br>按所选解法，先学组能给出 ${starts.length} / ${countedSolve.length} 条整卷大题记录的第一步。记录有整题也有小问，后续可能还要接其他模型。这个比例只描述样本，不能换算成得分。</div></details>`;
+}
+let findModel='',shelf='core',domain='',typeQuery='',typeDomain='',selfTest=false,chosen='';
+function modelFilters(){
+ return solveList.filter(o=>(!domain||o.id[0]===domain)&&(findModel?o.text.includes(normalize(findModel)):shelf==='all'||(shelf==='shared'?common.has(o.id):(shelf==='core')===o.core)));
+}
+const domainOptions=v=>option('','全部专题',v)+join(Object.keys(themes),x=>option(x,themes[x],v));
+function drawShelf(keep=false){
+ const list=modelFilters(),box=$('#modelList'),topY=box.scrollTop;
+ box.innerHTML=join(list,o=>`<a class="mItem ${o.id===chosen?'active':''}" href="#solve/${o.id}"><span>${o.id}</span><b>${esc(o.name)}</b><small>${o.n?o.n+' '+unit:'补充'}</small></a>`)||'<div class="empty">未匹配到模型。可换个关键词或清除筛选。</div>';
+ $('#mN').textContent=list.length+' 个';
+ document.querySelectorAll('.mTabs button').forEach(b=>b.setAttribute('aria-pressed',String(!findModel&&b.dataset.tab===shelf)));
+ if(keep)box.scrollTop=topY;
+ const current=box.querySelector('.active');
+ if(current&&(current.offsetTop<box.scrollTop||current.offsetTop+current.clientHeight>box.scrollTop+box.clientHeight))box.scrollTop=current.offsetTop-box.clientHeight/3;
+ return list;
+}
+function contentFor(o,list){
+ const {id,name,cards,rows,first,n,cue,expr,how,warn}=o;
+ const examples=[...first,...rows.filter(x=>x.ids[0]!==id)].sort((a,b)=>Number(b.p.complete)-Number(a.p.complete));
+ // Start with contrasting prompts where possible. Do not count repeats of a shared paper as new examples.
+ const a=examples[0], b=examples.find(x=>x.p!==a.p&&x.r[2]!==a.r[2]&&indexed.get(x.r[2]).g!==indexed.get(a.r[2]).g)
+   ||examples.find(x=>x.r[2]!==a.r[2]&&x.p!==a.p)||examples[1];
+ const front=[a,b].filter(Boolean),more=examples.filter(x=>!front.includes(x));
+ const i=list.indexOf(o);
+ const sibling=(j,label)=>list[j]?`<a href="#solve/${list[j].id}">${label} · ${list[j].id}</a>`:'<span></span>';
+ return `<div class="mTop"><span>${themes[id[0]]}　/　${common.has(id)?'两套先学':o.core?'先学':'专项'}　·　${n?n+' / '+sampleN+' '+unit:'仅补充卷'}</span><button id="mTest">${selfTest?'显示公式和步骤':'遮住公式和步骤'}</button></div>
+ <h2><em>${id}</em>${esc(name)}</h2>
+ <div class="mFour">${join([cue,expr,how,warn],(s,i)=>`<section><b>${solveLabel[i]}</b><div>${math(s)}</div></section>`)}</div>
+ <div class="mNav">${sibling(i-1,'← 上一个')}<a href="#solve/types/${id}">对照 ${cards.length} 种考法</a>${sibling(i+1,'下一个 →')}</div>
+ <section class="mExamples"><div class="row"><h3>${rows.length>1?'换个问法，怎样代入':'这道题怎样代入'}</h3><small>${rows.length} 条 · ${first.length} 条先用它</small></div>
+ ${join(front,x=>rowSample(x,id))}
+ ${more.length?`<details class="mMore"><summary>查看其余 ${more.length} 条应用</summary>${join(more,x=>rowSample(x,id))}</details>`:''}</section>`;
+}
+function openChosen(o,list){
+ const t=$('#modelDetail');
+ t.classList.toggle('recall',selfTest);
+ t.innerHTML=o?contentFor(o,list):'<div class="empty">试试「弦长」「极值点」或「递推」。</div>';
+ document.title=(o?o.id+' '+o.name:'解题模型')+' · '+modeName;
+ if(!o)return;
+ $('#mTest').onclick=()=>{selfTest=!selfTest;t.classList.toggle('recall',selfTest);$('#mTest').textContent=selfTest?'显示公式和步骤':'遮住公式和步骤'};
+}
+function solvePage(id){
+ branchHash=location.hash;
+ if(id==='types')return typesPage(branchHash.split('/')[2]);
+ if(id&&!modelBy.has(id)&&Object.hasOwn(defs,id)){location.replace(otherURL(!real,location.hash));return}
+ if(id==='common'){shelf='shared';findModel=domain='';selfTest=false;id=modelFilters()[0].id}
+ if(!id){shelf='core';findModel=domain='';selfTest=false}
+ let o=modelBy.get(id)||mainSet[0];chosen=o.id;
+ if(!modelFilters().includes(o)){shelf=o.core?'core':'extra';domain=findModel=''}
+ branchHash='#solve/'+chosen;
+ $('#main').innerHTML=`<section class="intro mIntro"><div><h1>解题模型<span>解答题</span></h1>
+ <p>${solveCards.length} 种考法 → ${solveList.length} 个模型　先学 ${mainSet.length} 个，剩下 ${solveList.length-mainSet.length} 个按需查。</p></div>${solverMenu()}</section>
+ <section class="mGrid"><aside class="panel mAside"><div class="mFilter">
+ <div class="search">${I('search',18)}<input id="mQuery" type="search" value="${esc(findModel)}" placeholder="搜全部模型、题目线索或年份" aria-label="搜索所有模型"></div>
+ <div class="mTabs">${join([['core','先学 '+mainSet.length],['shared','共同 '+common.size],['extra','专项 '+(solveList.length-mainSet.length)],['all','全部 '+solveList.length]],([v,t])=>`<button data-tab="${v}">${t}</button>`)}</div>
+ <div class="row"><select id="mDomain" aria-label="模型专题">${domainOptions(domain)}</select><small id="mN"></small>${priorityNote()}</div>
+ </div><div id="modelList"></div></aside>
+ <article class="panel" id="modelDetail"></article></section>`;
+ const update=(keep=false)=>{let list=modelFilters();chosen=keep&&list.includes(modelBy.get(chosen))?chosen:list[0]?.id||'';
+   drawShelf(keep);openChosen(modelBy.get(chosen),list);branchHash='#solve'+(chosen?'/'+chosen:'');history.replaceState(null,'',branchHash)};
+ $('#mQuery').oninput=e=>{findModel=e.target.value;update()};
+ $('#mDomain').onchange=e=>{domain=e.target.value;update()};
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shelf=b.dataset.tab;domain=findModel=$('#mQuery').value=$('#mDomain').value='';update(true);if(shelf==='shared'){history.replaceState(null,'','#solve/common');branchHash='#solve/common'}});
+ const l=drawShelf();openChosen(o,l);
+}
+function typesPage(which){
+ if(which&&modelBy.has(which))typeDomain=which;else typeDomain='';
+ typeQuery='';
+ document.title='考法对照表 · '+modeName;
+ $('#main').innerHTML=`<section class="intro mIntro"><div><h1>考法对照表<span>解答题</span></h1><p>${solveRows.length} 条整题与小问记录 · 用考法查模型，再展开逐题对照看代入步骤。</p></div><div class="actions"><a href="#solve">← 解题模型</a>${printButton()}</div></section>
+ <section class="panel typePanel"><div class="typeTools"><div class="search">${I('search')}<input type="search" id="typeQuery" placeholder="搜考法、模型或年份" aria-label="查询考法"></div>
+ <select id="typeSelect" aria-label="按解题模型筛选">${option('','全部模型',typeDomain)}${join([...solveList].sort((a,b)=>a.id.localeCompare(b.id)),o=>option(o.id,o.id+' '+o.name,typeDomain))}</select><small id="typeCount"></small></div><div id="typeList"></div></section>`;
+ function drawTypes(){
+  const ls=solveCards.map(c=>({c,rr:solveRows.filter(x=>idsOf(x.r).includes(c.id)&&(!typeDomain||x.ids.includes(typeDomain))),ks:typeDomain?byCard[c.id].filter(k=>k===typeDomain):byCard[c.id]}))
+   .filter(({c,rr,ks})=>(!typeDomain||ks.includes(typeDomain))&&rr.length&&normalize([c.name,c.cue,c.key,...ks,...ks.map(k=>defs[k][0]),...rr.map(x=>x.p.short+x.r[1])].join(' ')).includes(normalize(typeQuery)))
+   .sort((a,b)=>distinct(b.rr)-distinct(a.rr)||b.rr.length-a.rr.length||a.c.id.localeCompare(b.c.id));
+  $('#typeCount').textContent=ls.length+' / '+solveCards.length+' 种考法';
+  $('#typeList').innerHTML=join(ls,({c,rr,ks})=>`<div class="typeRow"><div><a href="#card/${c.id}">${esc(c.name)} ↗</a><small>${esc(c.key)}</small></div>${learnPath(ks,'',false)}<details><summary>逐题对照 · ${rr.length} 条</summary>${join(rr,x=>rowSample(x,''))}</details></div>`)||'<div class="empty">没有相符的考法。</div>';
+ }
+ $('#typeSelect').onchange=e=>{typeDomain=e.target.value;branchHash='#solve/types'+(typeDomain?'/'+typeDomain:'');history.replaceState(null,'',branchHash);drawTypes()};
+ $('#typeQuery').oninput=e=>{typeQuery=e.target.value;drawTypes()};
+ drawTypes();
+}
+
+function solveMind(which){
+ const theme=Object.hasOwn(themes,which)?which:'',title=themes[theme]||'真题解题模型';
+ const blocks=theme?[['先学',true],['专项',false]].map(([label,core])=>({label,list:solveList.filter(o=>o.id[0]===theme&&o.core===core),link:'#mind/solve',tone:core?1:3})):
+ Object.entries(themes).map(([k,label],i)=>({label,list:solveList.filter(o=>o.id[0]===k),link:'#mind/solve/'+k,tone:[1,4,2,3,6][i]}));
+ const shown=blocks.filter(b=>b.list.length);
+ const split=theme?1:2;
+ const wing=(ls,i)=>`<div class="wing w${i}">${join(ls,b=>`<section class="limb tone${b.tone}"><a class="fork" href="${b.link}"><span>${b.label}<small>${b.list.length} 个模型</small></span></a><div class="tips">${join(theme?b.list:b.list.slice(0,3),o=>`<div><a href="#solve/${o.id}">${o.id}　${esc(o.name)}</a></div>`)}${theme?'':'<div><a class="more" href="'+b.link+'">展开全部 '+b.list.length+' 个 →</a></div>'}</div></section>`)}</div>`;
+ document.title=title+' · 解题模型导图';
+ $('#main').innerHTML=`<section class="intro mIntro"><div><h1>思维导图<span>解题模型</span></h1><p>2000–2026 · 仅高考真题　${theme?'点模型看公式与原题。':'每支先列使用年份最多的三个模型，点分支查看全部。'}</p></div><div class="actions"><a href="#solve">解题模型</a>${printButton()}</div></section><div class="mind panel"><div class="crumb"><div class="pathSwitch"><a href="#mind">按知识点</a><a href="#mind/exam">按卷面题型</a><a href="#mind/solve" class="on">按解题模型</a></div><a href="#mind/solve">模型总览</a>${theme?'<span>'+title+'</span>':''}</div><div class="atlas ${shown.length===1?'one':''}"><div class="hub"><b>${title}</b>${theme?'<a href="#mind/solve">← 返回总览</a>':'<span>'+solveList.length+' 个模型 · 5 个分支</span>'}</div>${wing(shown.slice(0,split),0)}${shown.length>split?wing(shown.slice(split),1):''}</div></div>`;
+}
+
 function mindPage(){
  branchHash=location.hash;
+ if(branchHash.split('/')[1]==='solve')return solveMind(branchHash.split('/')[2]);
  const exam=branchHash.split('/')[1]==='exam';
  const idx=branchHash.split('/').slice(exam?2:1).map(v=>/^[0-9]+$/.test(v)?Number(v):-1);
  const root={label:exam?'高考卷面题型':'深圳高考数学',path:exam?'#mind/exam':'#mind',list:exam?C.filter(c=>c.sources.length):C,depth:0,group:-1};
@@ -429,7 +571,7 @@ function mindPage(){
  $('#main').innerHTML=`<section class="intro"><div><h1>思维导图<span>${['总览','专题','知识点','题型与解法'][node.depth]}</span></h1><p>2000–2026 · 仅高考真题　${exam&&!node.depth?"同一考法可能出现在不同题类。":esc(note)}</p></div>
  <div class="actions"><select id="mindSelect" aria-label="选择分支">${exam?option('exam','全部卷面题型',idx.length?'':'exam')+join(forms,v=>option('exam/'+forms.indexOf(v),v+'题','exam/'+idx[0])):option('','深圳高考数学',node.group<0?'':'x')+join(G,(v)=>option(G.indexOf(v),v,node.group))}</select>${printButton()}</div></section>
  <div class="mind panel">
- <div class="crumb"><div class="pathSwitch"><a href="#mind" class="${exam?'':'on'}">按知识点</a><a href="#mind/exam" class="${exam?'on':''}">按卷面题型</a></div>${join(chain,v=>'<a href="'+v.path+'">'+esc(v.label)+'</a>')}<small>${uniq(node.list.map(v=>v.key)).length} 个知识点 · ${node.list.length} 种题型 · ${sum(node.list,c=>c.methods.length)} 种解法</small></div>
+ <div class="crumb"><div class="pathSwitch"><a href="#mind" class="${exam?'':'on'}">按知识点</a><a href="#mind/exam" class="${exam?'on':''}">按卷面题型</a><a href="#mind/solve">按解题模型</a></div>${join(chain,v=>'<a href="'+v.path+'">'+esc(v.label)+'</a>')}<small>${uniq(node.list.map(v=>v.key)).length} 个知识点 · ${node.list.length} 种题型 · ${sum(node.list,c=>c.methods.length)} 种解法</small></div>
  <div class="atlas ${bySide[1].length?'':'one'}"><div class="hub"><b>${esc(node.label)}</b>${node.depth?'<a href="'+chain[chain.length-2].path+'">← 返回上层</a>':'<span>'+branches.length+' 个分支</span>'}</div>${board(0)}${bySide[1].length?board(1):''}</div></div>`;
 }
 function switchTab(practice){
@@ -497,7 +639,7 @@ function bigPage(){
  const {s,n,title,first,next,check,rows}=cur;
  document.title=s.short+' · 第'+n+'题 · 大题拆解';
  $('#main').innerHTML=`<section class="intro"><div><h1>解答题<span>整题拆解</span></h1><p>${large.length} 道大题 · 先看整题怎么走，再点进每一问比较方法。</p></div>
- <div class="actions"><a href="#map">返回题型地图</a>${printButton()}</div></section>
+ <div class="actions"><a href="#solve">查看解题模型</a>${printButton()}</div></section>
  <section class="paperGrid bigGrid"><div class="panel bigMenu">
  ${switchTab(false)}<div class="bigOption"><select id="bigSelect" aria-label="按试卷或专题筛选大题">
  ${option('','全部大题',selected)}${real?'':option('true','高考真题 · 2023 起',selected)+option('city','全部深圳调研',selected)}
@@ -508,7 +650,7 @@ function bigPage(){
  <h2>${esc(title)}</h2>
  <div class="steps">${join([['第一步',first],['往下做',next],['检查与换路',check]],([label,copy])=>`<div><b>${label}</b><p>${math(copy)}</p></div>`)}</div>
  <h3>${rows.length>1?'分小问看解法':'这道题用到的方法'}</h3>
- ${join(rows,([name,txt,...keys])=>`<div class="piece"><b>${esc(name)}</b><section><p>${esc(txt)}</p>${join(keys,k=>`<a href="#card/${k}">${esc(indexed.get(k).name)} <small>${indexed.get(k).methods.length} 种解法</small></a>`)}</section></div>`)}
+ ${join(rows,([name,txt,...keys])=>`<div class="piece"><b>${esc(name)}</b><section><p>${esc(txt)}</p>${join(keys,k=>`<a href="#card/${k}">${esc(indexed.get(k).name)} <small>${indexed.get(k).methods.length} 种解法</small></a>`)}${rowModels(s,name,true)}</section></div>`)}
  <a class="goBig" href="#papers/${s.id}">查看本卷所有题号 →</a></article></section>`;
  const active=$('.bigList .active'),list=$('.bigList');
  if(active){list.scrollTop=active.offsetTop-list.offsetTop-list.clientHeight/3;list.scrollLeft=active.offsetLeft-list.offsetLeft-10}

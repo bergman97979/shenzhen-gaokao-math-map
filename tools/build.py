@@ -113,6 +113,50 @@ for j,(k,q,options,ans,why) in enumerate(quick):
         assert (len(ans)==1)==(j<8)
     else:
         assert options==[] and ans.isdigit()
-s=json.dumps(dict(quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+M=json.loads((data/'models.json').read_text('utf8'))
+large={}
+for p in papers:
+    for r in p['items']:
+        cutoff=(p.get('breaks') or [0,0,16 if p['year']<2024 else 14])[2]
+        if p.get('formats',{}).get(r[0],'解答' if int(re.match(r'\d+',r[0])[0])>cutoff else '')=='解答':
+            large[p['id']+':'+r[0]]=r
+assert len(large)==681 and set(large)==set(M['byRow']),set(large)^set(M['byRow'])
+for code,fields in M['defs'].items():
+    assert re.fullmatch('[FGTNP][0-9]{2}',code) and len(fields)==5 and all(f.strip() for f in fields),code
+for key,(codes,prompt) in M['byRow'].items():
+    assert prompt.strip() and codes and len(codes)==len(set(codes)) and all(c in M['defs'] for c in codes),key
+assert set(M['byCard'])=={cid for r in large.values() for cid in r[2:]}
+for key,codes in M['byCard'].items():
+    assert codes and len(codes)==len(set(codes)) and all(c in M['defs'] for c in codes),key
+priorities=[]
+for hist,expected in [(True,(486,235,79)),(False,(247,195,76))]:
+    selected=[p for p in papers if (p['kind']=='高考真题' if hist else p['year']>=2023)]
+    keys={p['id']+':'+r[0] for p in selected for r in p['items']}&large.keys()
+    cats={cid for k in keys for cid in large[k][2:]}
+    steps={v for k in keys for v in M['byRow'][k][0]}
+    # Only display model links evidenced by a row in this collection.
+    actual={cid:set() for cid in cats}
+    for k in keys:
+        codes=M['byRow'][k][0]
+        actual[large[k][2]].add(codes[0])
+        for cid in large[k][2:]:
+            actual[cid].update(set(codes)&set(M['byCard'][cid]))
+    assert all(actual.values()), [cid for cid,ks in actual.items() if not ks]
+    assert steps==set.union(*actual.values()),steps-set.union(*actual.values())
+    assert (len(keys),len(cats),len(steps))==expected
+    print('解题模型', '真题' if hist else '备考',len(keys),'条',len(cats),'种考法',len(steps),'个模型')
+
+    regular=[p for p in selected if p['complete']]
+    units={p['id']:p['year'] if hist else p['id'] for p in regular}
+    use={code:set() for code in steps}
+    for k in keys:
+        pid=k.split(':')[0]
+        if pid in units:
+            for code in M['byRow'][k][0]:use[code].add(units[pid])
+    priorities.append({m for m,v in use.items() if len(v)*5>=len(set(units.values()))})
+M['common']=sorted(set.intersection(*priorities))
+assert [len(s) for s in priorities]+[len(M['common'])]==[40,34,27]
+
+s=json.dumps(dict(models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

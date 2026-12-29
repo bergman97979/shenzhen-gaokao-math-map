@@ -2,7 +2,24 @@
 
 [历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#map)　[课改后备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#map)　[真题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind)　[按卷面题型展开](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind/exam)
 
-两个入口各有题型地图、试卷索引和大题拆解。“另开对照”可在另一个浏览器窗口或标签页打开另一套资料。无需登录，不保存学习记录。临时收藏只在当前页面保留。
+两个入口各有题型地图、解题模型、试卷索引和大题拆解。“另开对照”可在另一个浏览器窗口或标签页打开另一套资料。无需登录，不保存学习记录。临时收藏只在当前页面保留。
+
+## 大题解题模型
+
+[两套都常用的 27 个模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve/common)　[历年真题模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#solve)　[课改后备考模型](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve)　[真题模型导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#mind/solve)
+
+按数学关系和实际操作归并，每个模型有识别、公式、操作、避错四项。题面条件、代入步骤和后续组合在卡片下方展开。[配方求最值](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#solve/F14)可以对照 2024 年高考第 18 题第 1 问和深圳一模第 17 题第 1 问。考法对照表可从考法反查模型，试卷索引可逐题展开。
+
+| 范围 | 解答题 | 整题及小问记录 | 涉及考法 | 模型 | 先学 |
+|---|---:|---:|---:|---:|---:|
+| 历年真题 | 255 | 486 | 235 | 79 | 40 |
+| 课改后备考，含节选和校卷 | 102 | 247 | 195 | 76 | 34 |
+| 去重后 | 336 | 681 | 302 | 84 | 两边都进入先学组的有 27 个 |
+
+“先学”按各自完整样本中出现过的比例至少 1/5 划分。真题按年去重，至少 6 年。备考按整卷去重，至少 2 卷。共同的 27 个已包含在两组中。按这里选用的解法，先学组能给出真题 382/486 条、备考整卷 82/110 条记录的首步。只统计第一步，与整题能否独立完成、考试得分或未来出题概率无直接对应关系。校卷和节选可补充练习，个别题面不完整的条目附有说明。
+
+模型原始数据保存在 `data/models.json`。defs 按模型编号存标题和四项内容，byRow 按卷号和题号存有序模型及代入提示，byCard 存考法可用的模型。展示时只保留在当前题库的对应题目中用过的模型，补入主考法的实际首步。每题展示一条可行路径，同题可能有其他解法。
+
 
 ## 历年真题
 
