@@ -78,7 +78,7 @@ const refsFor=c=>real?picked(c).filter(x=>sample().includes(x.p)):c.sources;
 const countedRows=x=>x.rows.filter(r=>!form||format(x.p,r)===form);
 
 function showModels(){
- const path=['papers','big','solve','train'].includes(mode)?'#'+mode:'#map';
+ const path=['papers','big','solve','train','reduce'].includes(mode)?'#'+mode:'#map';
  const pair=[['历年真题','2000–2026','27 年 · 41 份真题'],['课改后备考','2023–2026','真题 · 深圳调研 · 校卷']];
  $('#models').innerHTML=join(pair,([label,years,caption],i)=>`<a class="mdl ${real===(i===0)?'selected':''}" href="${otherURL(i===0,path)}" ${real===(i===0)?'aria-current="page"':''}><span><b>${label}</b> <em>${years}</em></span><small>${caption}</small></a>`)+`<a class="popout" aria-label="另开${otherName}" title="在新窗口打开${otherName}" target="_blank" rel="noopener" href="${otherURL(!real,path)}">${I('link',17)}<span>另开对照</span></a>`;
  const a=$('nav a[href*="#mind"]');
@@ -134,7 +134,7 @@ function top(){
 function criteria(){return `<select aria-label="统计范围" id="scope">${Object.entries(scopes).map(([k,[n,l]])=>option(k,n+' · '+countP(form?l.filter(p=>p.items.some(r=>format(p,r)===form)):l)+' '+unit,scope)).join('')}</select>`}
 function renderMap(){
  $('#main').innerHTML=`<section class="intro"><div><h1>深圳高考数学<span>题型地图</span></h1>
- <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法 <i></i> <a href="#train">大题训练 · 从 30 个模型开始 →</a></p></div>
+ <p><span class="summaryName">${real?'广东适用 · 27 年真题':'新课程 · 深圳备考'} <i></i></span> ${keyCount} 个知识点 <i></i> ${C.length} 种题型 <i></i> ${methods} 套解法 <i></i> <a href="#reduce">精简备考 · 查代表题与决策树 →</a></p></div>
  <div class="search">${I('search',21)}<input id="search" type="search" autocomplete="off" placeholder="搜题目线索，如「二倍角」「焦点弦」" aria-label="全库搜索" value="${esc(s)}"><kbd>/</kbd></div></section>
  <section class="workspace">
  <aside id="tree" class="panel"></aside>
@@ -286,13 +286,14 @@ function route(){
  const [page,id]=location.hash.slice(1).split('/');
  if(dlg.open)dlg.close();
  const ref=page==='big'&&id==='all'?location.hash.split('/')[3]:id;
+ if(real&&page==='reduce'&&id==='fresh'){location.replace(otherURL(false,location.hash));return}
  if(real&&page==='train'&&id==='test'){location.replace(otherURL(false,location.hash));return}
  if(!real&&page==='mind'){location.replace(otherURL(true,location.hash));return}
  if(real&&page==='big'&&['practice','quick','city'].includes(id)){location.replace(otherURL(false,location.hash));return}
  if((page==='papers'||page==='big')&&ref&&!paper(ref)&&allPapers.some(p=>p.id===ref)){location.replace(otherURL(!real,location.hash));return}
  if(page==='card'&&id&&!indexed.has(id)&&allCards.some(c=>c.id===id)){location.replace(otherURL(!real,location.hash));return}
  const prev=mode;
- mode=['papers','mind','big','solve','train'].includes(page)?page:'map';
+ mode=['papers','mind','big','solve','train','reduce'].includes(page)?page:'map';
  document.body.classList.remove('hasCard','hasPaper');top();
  document.title='开卷数学 · '+modeName+' · 深圳高考数学';from='';
  if(mode==='papers'){
@@ -300,7 +301,7 @@ function route(){
    else clearP();
    papersPage();
    const a=$('.paperRow.active');if(a&&a.offsetParent)a.scrollIntoView({block:'nearest'});
- }else if(mode==='train')trainPage();else if(mode==='solve')solvePage(id);else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
+ }else if(mode==='reduce')compactPage();else if(mode==='train')trainPage();else if(mode==='solve')solvePage(id);else if(mode==='mind')mindPage();else if(mode==='big')bigPage();
  else{
   if(page==='card'&&indexed.has(id)){
    if(real&&prev==='mind'){scope='core';clearMap()}
@@ -464,7 +465,7 @@ function contentFor(o,list){
  return `<div class="mTop"><span>${themes[id[0]]}　/　${common.has(id)?'两套先学':o.core?'先学':'专项'}　·　${n?n+' / '+sampleN+' '+unit:'仅补充卷'}</span><button id="mTest">${selfTest?'显示公式和步骤':'遮住公式和步骤'}</button></div>
  <h2><em>${id}</em>${esc(name)}</h2>
  <div class="mFour">${join([cue,expr,how,warn],(s,i)=>`<section><b>${solveLabel[i]}</b><div>${math(s)}</div></section>`)}</div>
- ${trainingLink(id)}<div class="mNav">${sibling(i-1,'← 上一个')}<a href="#solve/types/${id}">对照 ${cards.length} 种考法</a>${sibling(i+1,'下一个 →')}</div>
+ ${trainingLink(id)}<div class="howLinks"><a href="#reduce/tree/${id}">看选择 ${id} 的判断过程 →</a><a href="#reduce/mini/${id}">独立做一道辨别题 →</a></div><div class="mNav">${sibling(i-1,'← 上一个')}<a href="#solve/types/${id}">对照 ${cards.length} 种考法</a>${sibling(i+1,'下一个 →')}</div>
  <section class="mExamples"><div class="row"><h3>${rows.length>1?'换个问法，怎样代入':'这道题怎样代入'}</h3><small>${rows.length} 条 · ${first.length} 条先用它</small></div>
  ${join(front,x=>rowSample(x,id))}
  ${more.length?`<details class="mMore"><summary>查看其余 ${more.length} 条应用</summary>${join(more,x=>rowSample(x,id))}</details>`:''}</section>`;
@@ -708,7 +709,7 @@ function trialOverview(){
  <section class="panel strategy"><div class="eyebrow">${real?'历年真题路线':'深圳备考路线'}</div>
  <h2>先学 30 个模型，<br>再练 ${buildOn.length} 种推导。</h2>
  <p>${real?'从历年真题的 40 个常用模型中，留下 30 个基础模型。用它们推回另 10 个，再学 7 种延伸用法。':'先学 25 个常用模型，再补距离取等、分离参数、换底求体积、不动点和等可能计数。用这 30 个模型推出原先需要记的 9 种做法，再练 5 种延伸用法。'}</p>
- <div class="trainActs"><a class="strongAction" href="#train/derive/N07">从错位相减开始 →</a><a href="${urlTest()}">先试一道盲题 ${real?'↗':'→'}</a></div>
+ <div class="trainActs"><a class="strongAction" href="#train/derive/N07">从错位相减开始 →</a><a href="${urlTest()}">先试一道盲题 ${real?'↗':'→'}</a><a href="#reduce">查精简路线 →</a></div>
  </section>
  <section class="panel scoreBox"><div class="scopeTabs">${join(subs,([s],i)=>`<button data-sample="${i}" aria-pressed="${i===0}">${s}</button>`)}</div><div id="scoreBody">${mapsFor(routeCases)}</div>
  <details class="scopeExplain"><summary>怎么计算 · 只统计已标注的解题步骤</summary><p>每道题只算一次。能起手指第一条记录的第一个模型在名单内，覆盖首问指第一条记录的全部模型在内，覆盖整题要求每一条都齐。旧卷可能整题只编一条记录。三行使用同一批试题，切换范围时名单不变。</p><p>${real?'按整题核算，含历史选做题，同年文理卷分开。':'节选、校卷和原创题不参与计算。'}名单参考了这批题，结果只说明已收题的覆盖。推导要另练，模型齐全不保证解对或得分。</p></details></section></div>
@@ -852,6 +853,229 @@ function trainPage(){
  trialOverview();
 }
 
+
+
+// Compact study plans, paper witnesses and decision exercises are kept outside the frequency index.
+const cut=window.SZ.compact,plans=window.SZ.shortlists[real?'real':'prep'];
+const caseByKey=new Map(routeCases.map(q=>[q.key,q]));
+const picks=window.SZ.shortlists.prep.balance.practice.list;
+const cutLabel={balance:'整题优先',cost:'限时精简',exam:'近年真题',start:'先学起手',full:'保留原覆盖',all:'整卷全覆盖'};
+const cutDescriptions={
+ balance:real?'保住原路线能起手的 211 道，以及近四年能完整覆盖的 12 道真题。历年整题覆盖目标设为至少 147 道。':'保住原路线能起手的 41 道，以及近四年能完整覆盖的 16 道高考真题。9 份整卷的整题覆盖目标设为至少 32 道。',
+ cost:'基础模型最多 20 个、推导最多 10 种。先求能覆盖的最多整题，再优先保留近年高考真题和能起手的题。',
+ exam:'只要求保住 2023—2026 年高考真题中，当前路线已经能起手和完整覆盖的所有题。代表题仍从整个题库的整卷选取。',
+ start:'只保住原来能起手的题。适合先练写第一行，后续步骤可能需要别的模型。',
+ full:'保住原 30 个基础模型和配套推导能起手及能完整覆盖的所有题，去掉这两个目标用不到的内容。',
+ all:'覆盖完整试卷中出现的全部解答题模型。原路线以外的专项也要单独学，节选、校卷和原创题不参与计算。'
+};
+const digits=n=>String(n).padStart(2,'0');
+const rLink=(tag,k,title)=>`<a href="#reduce/${tag}/${k}">${title}</a>`;
+const frURL=i=>real?otherURL(false,'#reduce/fresh/'+i):'#reduce/fresh/'+i;
+const activePlan=k=>Object.hasOwn(plans,k)?k:'balance';
+const modelTags=arr=>join(arr,k=>mTag(k));
+const listPlan=(tag,active)=>`<select class="modePlan" aria-label="选择训练目标">${join(Object.keys(cutLabel),k=>option(k,cutLabel[k]+' · '+plans[k].practice.bound+' 题',active))}</select>`;
+const holder=code=>[...plans[code].base,...plans[code].via];
+const truthCase=t=>t.p.year>=2023&&t.p.kind==='高考真题';
+function cutTop(view,plan){
+ const captions={plan:'模型组合',picks:'代表题',tree:'决策树',mini:'辨别练习',fresh:'迁移练习',check:'共同方法'};
+ document.title=captions[view]+' · '+modeName+' · 精简备考';
+ return `<section class="trainHead cutHead"><div><h1>精简备考</h1><p>${real?'历年真题 · 41 份试卷':'深圳备考 · 9 份整卷'}　/　${routeCases.length} 道解答题</p></div>
+ <div class="trainTabs cutNav">${join(Object.entries(captions),([k,label])=>`<a href="${k==='fresh'?frURL(1):'#reduce/'+k+(['plan','picks'].includes(k)?'/'+plan:'')}" class="${view===k?'chosen':''}">${label}${real&&k==='fresh'?' ↗':''}</a>`)}</div></section>`
+}
+function pathExplanation(){
+ return `<details class="rInfo"><summary>如何证明数量最少？哪些结论不能外推？</summary>
+ <p>按现有参考路径计算。一道题的第一条记录用了所需的首个模型，算能起手。第一条记录的模型齐全，算覆盖首问。所有记录的模型都齐全，才算覆盖整题。旧卷可能整题只记一条。</p>
+ <p>除“整卷全覆盖”外，只从原路线的 ${basics.length} 个基础模型和 ${buildOn.length} 种推导中选。选用推导必须包含它的全部基础模型。每个模型或推导按 1 项计，学习时间可以不同。先满足所选目标，再最小化项目总数。限时精简先固定上限求最大覆盖。</p>
+ <p>模型名单固定后，在当前整卷中选最少的原题号，让每个编号直接出现至少一次。同题多个小问只算一次。先用整数规划求解，再用另一套搜索程序排除少一道的可能。同样少的选法可能有多种。</p>
+ <p>题库同时用于选择和核算，结果只描述现有标注。代表题是首次练到所有模型的最低题量，不能据此推算未来分数或熟练所需次数。</p></details>`;
+}
+function balanceReason(){
+ const required=uniq([...holder('start'),...holder('exam')]);
+ const covered=q=>q.need.every(k=>required.includes(k));
+ const n=routeCases.filter(covered).length;
+ const add=holder('balance').find(k=>!required.includes(k));
+ const bonus=routeCases.filter(t=>!covered(t)&&t.need.every(k=>required.includes(k)||k===add));
+ return `<details class="rInfo rReason"><summary>为什么最少要 ${required.length+1} 项？最后一项能多做哪 ${bonus.length} 道？</summary>
+ <p>按现有参考解法，能起手的题必须保留第一个模型，近年已覆盖的高考整题必须保留全部步骤。把这些模型和推导所需的基础合在一起，去重后有 ${required.length} 项，只能覆盖 ${n} 道整题，未达到 ${real?147:32} 道的目标。</p>
+ <p>再从已学的差分推出 <a href="#train/derive/${add}">${add} 裂项相消</a>，即可补齐下面 ${bonus.length} 道题。这样就能达到目标，少一项就不够。</p>
+ <div class="rMath"><b>只要记住通分可以倒着用</b><p>1/[k(k＋2)] ＝ [1/k − 1/(k＋2)] / 2</p><p>从 k＝1 加到 n，中间隔两项相消，首尾各留两项，和为 [1＋1/2 − 1/(n＋1) − 1/(n＋2)] / 2。</p></div>
+ <div class="lessonLinks">${join(bonus,qLink)}</div></details>`;
+}
+
+function lossReport(ids){
+ const lost=routeCases.filter(q=>q.need.every(id=>fullPath.includes(id))&&q.need.some(id=>!ids.includes(id)));
+ if(!lost.length)return '';
+ const exams=lost.filter(t=>t.p.kind==='高考真题').length;
+ const rows=lost.map(t=>{
+  const direct=t.need.filter(id=>!ids.includes(id)),parents=uniq(direct.flatMap(id=>buildOn.includes(id)?training.derive[id][0]:[])).filter(id=>!ids.includes(id)&&!direct.includes(id));
+  return {t,direct,parents,size:direct.length+parents.length};
+ }).sort((a,b)=>a.size-b.size);
+ const gap=uniq(rows.flatMap(r=>[...r.direct,...r.parents]));
+ const count=real?'其中 '+lost.filter(truthCase).length+' 道来自 2023—2026 年。':exams?exams+' 道高考真题，'+(lost.length-exams)+' 道深圳调研题。':'全是深圳调研题，近年高考真题覆盖不变。';
+ return `<details class="rInfo rLoss"><summary>少覆盖的 ${lost.length} 道整题，各要补什么？</summary><p>${count} 按所缺项目从少到多排列，全部补齐需要加 ${gap.length} 项，已合并重复内容。</p>
+ ${join(rows,({t,direct,parents,size})=>`<div class="rGap"><div class="rTitle">${qLink(t)}<small>补 ${size} 项</small></div><div class="tagset">${modelTags(direct)}</div>${parents.length?`<p>推导时还需先学　${modelTags(parents)}</p>`:''}</div>`)}
+ </details>`;
+}
+
+function compactHome(k){
+ const list=plans[k],ids=holder(k),[start,first,all,es,ef]=list.metrics,full=countsFor(routeCases,fullPath),n=routeCases.length;
+ const fractions=[['能起手',start,n],['覆盖首问',first,n],['覆盖整题',all,n],['近年高考整题',ef,21]];
+ const tail=routeCases.filter(q=>q.need.some(x=>!ids.includes(x))),later=fullPath.filter(x=>!ids.includes(x));
+
+ const modelLink=id=>`<a href="#reduce/tree/${id}"><small>${id}</small>${esc(mName(id))}</a>`;
+ $('#main').innerHTML=cutTop('plan',k)+`<section class="trainWrap rWrap"><section class="panel rMain"><div class="rBar"><span>选择目标</span><div class="scopeTabs">${join(Object.entries(cutLabel),([slug,label])=>`<a class="${k===slug?'cur':''}" href="#reduce/plan/${slug}">${label}</a>`)}</div></div>
+ <div class="rTwin"><div class="rIntro"><div class="rKicker">${cutLabel[k]}　/　${real?'2000—2026':'2023—2026'}</div>
+ <h2>${list.base.length} 个${k==='all'?'独立':'基础'}模型　＋　${list.via.length} 种推导</h2>
+ <p>${cutDescriptions[k]}</p><div class="trainActs"><a href="#reduce/picks/${k}" class="strongAction">练 ${list.practice.bound} 道代表题 →</a><a href="#reduce/mini/${k}/${ids[0]}">只练这 ${ids.length} 项的辨别题 →</a></div></div>
+ <div class="barChart">${join(fractions,([title,num,den])=>`<div><span>${title}</span><i><em style="width:${100*num/den}%"></em></i><b>${num}<small> / ${den}</small></b></div>`)}<small>近年高考取 2023—2026 年真题。仅统计模型覆盖。</small></div></div>
+ <div class="rFoot">${k==='all'?'按全部整卷的题面标注统计。':'原路线 '+fullPath.length+' 项可覆盖 '+full[2]+' 道整题。这份清单共 '+ids.length+' 项，'+(ids.length<fullPath.length?'少学 '+(fullPath.length-ids.length)+' 项':'保留全部项目')+'。'} ${list.practice.list.some(key=>caseByKey.get(key).need.some(id=>!ids.includes(id)))?'部分代表题含名单外步骤，请按标注选问练习。':''}</div>${k==='balance'?balanceReason():''}${lossReport(ids)}</section>
+ <div class="rSplit"><div class="panel rPanel"><div class="rTitle"><h2>${list.base.length} 个${k==='all'?'独立':'基础'}模型</h2><a href="#reduce/tree">从题面找方法 →</a></div>
+ <p>点一个模型，回看选到它的条件、第一行和例题。</p>
+ ${join(Object.keys(themes),g=>{const group=list.base.filter(id=>id[0]===g);return group.length?`<section class="rGroup"><h3>${themes[g]} <small>${group.length}</small></h3><div>${join(group,modelLink)}</div></section>`:''})}
+ </div><aside><section class="panel rPanel"><h2>${list.via.length} 种能推出来的做法</h2><p>左边是已学的起点，点开看如何推出右边的结论。</p>
+ <div class="rDerive">${join(list.via,id=>`<a href="#train/derive/${id}"><small>${training.derive[id][0].join('＋')} →</small><b>${id}　${esc(mName(id))}</b></a>`)}</div></section>
+ <section class="panel rPanel"><h2>还差哪些步骤</h2>
+ <details class="rInfo"><summary>原路线中暂缓的 ${later.length} 项</summary><div class="tagset">${modelTags(later)}</div></details>
+ <details class="rInfo"><summary>未覆盖全部步骤的 ${tail.length} 道题</summary>${join(tail,t=>`<div class="rGap">${qLink(t)}<div class="tagset">${modelTags(t.need.filter(v=>!ids.includes(v)))}</div></div>`)}</details>
+ ${pathExplanation()}</section></aside></div></section>`;
+}
+function compactPicks(k,idx,only){
+ const chosen=plans[k],set=holder(k),clean=only==='clean',sol=chosen[clean?'clean':'practice'];
+ const list=sol.list.map(q=>caseByKey.get(q));
+ const ix=Number.isInteger(+idx)&&idx>0&&+idx<=list.length?+idx-1:0;
+ const q=list[ix],link=i=>'#reduce/picks/'+k+'/'+(i+1)+(clean?'/clean':'');
+ const uncovered=q.need.filter(id=>!set.includes(id)),main=q.need.filter(id=>set.includes(id)),exclusive=main.filter(id=>!list.some(v=>v!==q&&v.need.includes(id)));
+ const total=uniq(list.flatMap(x=>x.need)).filter(x=>set.includes(x)).length,num=picks.indexOf(q.key)+1;
+ const extraQs=chosen.practice.list.filter(key=>caseByKey.get(key).need.some(id=>!set.includes(id)));
+ const hot=real?0:num;
+ const altPractice=originalAt(q.key);
+ const refs=id=>routeCases.filter(v=>!list.includes(v)&&v.need.includes(id)).sort((a,b)=>Number(a.need.some(c=>!set.includes(c)))-Number(b.need.some(c=>!set.includes(c))));
+ $('#main').innerHTML=cutTop('picks',k)+`<section class="trainWrap rWrap">
+ <div class="panel rSetup"><div class="rTitle">${listPlan('picks',k)}<strong>最少 ${sol.bound} 题　·　覆盖 ${total} / ${set.length} 项</strong>${extraQs.length?`<a href="#reduce/picks/${k}/1${clean?'':'/clean'}">${clean?'返回完整清单':'只选不含额外模型的整题'} →</a>`:`<span>均可用清单内方法练完</span>`}</div>
+ <p>${clean&&sol.missing.length?'只用清单内模型做完整题，有 '+sol.missing.length+' 项找不到合适的整题。':!clean&&extraQs.length?'有 '+extraQs.length+' 道题还会用到其他模型，下面按问标明。':'每个所选模型至少在一道题的参考解法中出现。'} 下方会标出每题独有的模型。<a href="#reduce/plan/${k}">返回模型组合</a></p>
+ ${sol.missing.length?`<div class="tagset">${modelTags(sol.missing)}</div>`:''}</div>
+ <div class="dGrid"><aside class="panel dIndex"><h2>代表题清单　${list.length} 道</h2>
+ <div class="dIndexList">${join(list,(v,i)=>`<a class="${i===ix?'on':''}" href="${link(i)}"><small>${digits(i+1)}　${esc(v.p.short)} · 第 ${v.n} 题</small><b>${esc(v.title)}</b><small>${v.need.filter(id=>set.includes(id)).join(' · ')}${v.need.some(id=>!set.includes(id))?'　选问':''}</small></a>`)}</div></aside>
+ <article class="panel deriveCard rWitness">
+ <div class="pathTop"><span>${esc(q.p.short)}　·　第 ${q.n} 题</span>${ext(q.p.url,'打开原卷')}</div><h2>${esc(q.title)}</h2>
+ <div class="coreFlag"><strong>从这份清单删去本题，会漏练</strong><div class="tagset">${modelTags(exclusive)}</div></div>
+ ${uncovered.length?`<p class="rAlert">本题还用到清单外的 ${uncovered.join('、')}。优先练已标出的目标步骤。</p>`:''}
+ ${join(q.rows,({p,r,ids,hint})=>{const use=ids.filter(v=>set.includes(v));return `<section class="rPart"><div class="stepCaption">第 ${esc(r[0])} 题　·　${!use.length?'可暂缓':use.length===ids.length?'可整问练':'只练 '+use.join('、')}</div><h3>${math(r[1])}</h3>
+ <div class="tagset">${join(ids,id=>`<a href="#reduce/tree/${id}" class="mtag ${use.includes(id)?'':'out'}">${id} ${esc(mName(id))}${use.includes(id)?'':' · 额外'}</a>`)}</div>
+ <details class="rInfo"><summary>核对这一步怎么代入</summary><p>${math(hint)}</p></details></section>`})}
+ <div class="trainActs">${hot?`<a class="strongAction" href="${frURL(hot)}">做配套新题 ${digits(hot)} →</a>`:altPractice?`<a href="${urlTest(altPractice)}">同类盲练 ↗</a>`:''}<a href="#train/path/${q.key}">看各问如何切换</a> <a href="#big/${q.p.id}/${q.n}">核对整题解法</a></div>
+ <details class="rInfo"><summary>用别的题面重练相同模型</summary>${join(main,id=>`<div class="rGap"><b>${id}　${esc(mName(id))}</b><div class="lessonLinks">${join(refs(id).slice(0,3),qLink)||'清单外没有同类整题。'} ${rLink('mini',id,'做辨别题 ↗')}</div></div>`)}</details>
+ <div class="rTitle rTurn">${ix?`<a href="${link(ix-1)}">← 上一题</a>`:'<span></span>'}<small>${ix+1} / ${list.length}</small>${ix+1<list.length?`<a href="${link(ix+1)}">下一题 →</a>`:'<a href="#reduce/check">检查易错点 →</a>'}</div>
+ ${pathExplanation()}</article></div></section>`;
+ $('.modePlan').onchange=e=>location.hash='#reduce/picks/'+e.target.value;
+ const active=$('.dIndexList .on'),box=$('.dIndexList');box.scrollTop=active.offsetTop-box.clientHeight/3;box.scrollLeft=Math.max(0,active.offsetLeft-9);
+}
+
+
+// Keep branch numbers stable across the two banks, even where a choice is not applicable.
+const treePaths=new Map(),topics=Object.keys(themes);
+function pruneNode(node,path){
+ if(typeof node==='string'){
+  if(!modelBy.has(node))return null;
+  if(!treePaths.has(node)||node[0]===path[0])treePaths.set(node,path);
+  return node;
+ }
+ const opts=node.opts.map(([label,k],i)=>[label,pruneNode(k,[...path,String(i+1)]),String(i+1)]).filter(v=>v[1]);
+ return opts.length?{q:node.q,opts}:null;
+}
+const branches={q:'先看这一问，最直接能用的是哪类条件？',opts:topics.map(g=>[themes[g],pruneNode(cut.trees[g],[g]),g]).filter(v=>v[1])};
+const trialIds=Array.from(modelBy.keys()).sort();
+const surprise=(arr,id)=>{const pool=arr.filter(i=>i!==id);return pool[Math.floor(Math.random()*pool.length)]};
+const choiceSummary=id=>{
+ const [line,caution,question,answer]=cut.cards[id];
+ const items=routeCases.filter(q=>q.need.includes(id)).sort((a,b)=>b.p.year-a.p.year||Number(truthCase(b))-Number(truthCase(a)));
+ return `<div class="rKicker">${id}　/　${themes[id[0]]}</div><h2 class="solvedModel" data-id="${id}">${esc(mName(id))}</h2>
+ <div class="rMath"><b>第一行怎么写</b><p>${math(line)}</p></div>
+ <div class="rDiff"><b>什么条件会改变解法</b><p>${math(caution)}</p></div>
+ <div class="trainActs"><a href="#solve/${id}">查看完整模型 →</a>${buildOn.includes(id)?`<a href="#train/derive/${id}">看公式怎么推 →</a>`:''}</div>
+ <div class="rGap"><b>${items.length?'回到整卷看用法':'这个模型只在补充题目中出现'}</b><div class="lessonLinks">${join(items.slice(0,3),qLink)||`<a href="#solve/${id}">查看对应题目 →</a>`}</div></div>`;
+};
+function decision(segments,test=false){
+ const scopeKey=test&&Object.hasOwn(plans,segments[0])?segments.shift():'';
+ const pool=scopeKey?holder(scopeKey):trialIds;
+ const target=test?(pool.includes(segments[0])?segments[0]:(pool.includes('P06')?'P06':pool[0])):null;
+ const miniLink=v=>'#reduce/mini/'+(scopeKey?scopeKey+'/':'')+v;
+ const taskPath=test?segments.slice(1):(treePaths.get(segments[0])||segments);
+ const base=test?miniLink(target):'#reduce/tree';
+ let stem=branches,trail=[],addr=base;
+ for(const i of taskPath){
+  const v=stem.opts?.find(x=>x[2]===i);
+  if(!v)break;
+  trail.push([v[0],addr]);stem=v[1];addr+='/'+v[2];
+ }
+ const end=typeof stem==='string',card=test?cut.cards[target]:null;
+ const position=pool.indexOf(target);
+ const chooser=`<select class="miniScope" aria-label="选择辨别练习范围">${option('','全部模型 · '+trialIds.length+' 题',scopeKey)}${join(Object.keys(cutLabel),k=>option(k,cutLabel[k]+' · '+holder(k).length+' 题',scopeKey))}</select>`;
+ const task=test?`<section class="rQuiz"><div class="rTitle"><span class="rKicker">${digits(position+1)} / ${pool.length}</span>${chooser}
+ <a href="${miniLink(surprise(pool,target))}">随机换题 ↻</a></div><p>${math(card[2])}</p></section>`:'';
+ const crumbs=trail.length?`<div class="rCrumbs">${join(trail,([label,url],i)=>`<a href="${url}" title="重新选择这一步"><small>${i+1}</small>${math(label)}</a>`)}</div>`:'';
+ const controls=`<div class="rTitle rControl"><span class="rKicker">${end?'判断结果':'第 '+(trail.length+1)+' 步'}</span>${trail.length?`<span><a href="${trail.at(-1)[1]}">← 上一步</a>　<a href="${base}">重选条件</a></span>`:!test?`<a href="#reduce/mini/P06">试一道辨别题 →</a>`:''}</div>`;
+ let face='';
+ if(end&&test){
+  face=`<h2 class="selectedModel" data-id="${stem}">你选了 ${esc(mName(stem))}</h2><p>${math(cut.cards[stem][0])}</p>
+  ${stem===target?'<p class="rOK">和参考解法一致。先把式子算完，再核对结果。</p>':`<p class="rAlert">参考解法另有选择。请核对下面这个条件，再判断你选的办法是否也能算通。</p><p>${math(cut.cards[stem][1])}</p>`}`;
+ }else if(end){
+  const [, ,problem,result]=cut.cards[stem];
+  face=choiceSummary(stem)+`<div class="rExample"><span class="rKicker">试算一道</span><p>${math(problem)}</p><details class="rInfo"><summary>核对计算结果</summary><p>${math(result)}</p></details></div>
+  <div class="trainActs"><a href="#reduce/mini/${stem}" class="strongAction">遮住解法再选一次 →</a><a href="#reduce/mini/${surprise(trialIds,stem)}">换一道辨别题 →</a></div>`;
+ }else{
+  face=`<h2>${math(stem.q)}</h2><div class="choices">${join(stem.opts,([label,v,idx],i)=>`<a href="${addr}/${idx}"><small>${digits(i+1)}</small><span>${math(label)}</span>${I('right',17)}</a>`)}</div>`;
+ }
+ const bottom=test?`<details class="rInfo rAnswer"><summary>核对参考解法与答案</summary>${choiceSummary(target)}<div class="rMath"><b>计算结果</b><p>${math(card[3])}</p></div>
+ <a href="#reduce/tree/${target}">回看完整判断过程 →</a></details>
+ <div class="rTitle rTurn"><a href="${miniLink(pool[(position+pool.length-1)%pool.length])}">← 上一题</a>
+ ${['P05','P06'].includes(target)&&['P05','P06'].every(id=>pool.includes(id))?`<a href="${miniLink(target==='P06'?'P05':'P06')}">换个条件再做</a>`:''}
+ <a href="${miniLink(pool[(position+1)%pool.length])}">下一题 →</a></div>`:'';
+ $('#main').innerHTML=cutTop(test?'mini':'tree',scopeKey||'balance')+`<section class="trainWrap rWrap rShort"><article class="panel rPanel rDecision">${task}${controls}${crumbs}${face}${bottom}</article>
+ <p class="rExplain">${test?'选一条你会用的路，先自己列式，再展开答案。切换题目不保存答题记录。':'每次只判断一个小问。不同条件可能通向同一种方法，一道综合题可以分几次选。点已选条件可退回修改。'}</p></section>`;
+ if(test) $('.miniScope').onchange=e=>{
+  const k=e.target.value,choices=k?holder(k):trialIds;
+  location.hash='#reduce/mini/'+(k?k+'/':'')+(choices.includes(target)?target:choices[0]);
+ };
+}
+function freshExercise(code){
+ const i=Number.isInteger(+code)&&+code>0&&+code<=picks.length?+code:1;
+ const key=picks[i-1],task=cut.fresh[key],q=caseByKey.get(key),[preferred,backup,...notes]=cut.routes[key];
+ const maths=task.parts.map((p,j)=>`<p><b>（${j+1}）</b>${math(p[0])}</p>`).join('');
+ const seq=picks.map((v,j)=>j+1);
+ $('#main').innerHTML=cutTop('fresh','balance')+`<section class="trainWrap rWrap rShort"><article class="panel rPanel rFresh">
+ <div class="rTitle"><h2>迁移练习　${digits(i)} / ${picks.length}</h2><a href="${frURL(surprise(seq,i))}">随机换题 ↻</a></div>
+ <div class="rNumbers">${join(seq,j=>`<a class="${j===i?'on':''}" href="${frURL(j)}">${digits(j)}</a>`)}</div>
+ <div class="rProblem"><span class="rKicker">原创题　/　先在纸上独立完成</span><p>${math(task.stem)}</p>${maths}</div>
+ ${join(task.parts,([prompt,ids,start,result],j)=>`<section class="rPart"><h3>第 ${j+1} 问</h3><details class="rInfo"><summary>只看第一行</summary><p>${math(start)}</p></details>
+ <details class="rInfo"><summary>看完整解法与答案</summary><p>${math(start)}</p><p>${math(result)}</p><div class="tagset">${join(ids.split(' '),id=>`<a href="#reduce/tree/${id}" class="mtag">${id} ${esc(mName(id))}</a>`)}</div></details></section>`)}
+ <details class="rInfo rAnswer"><summary>做完再看　·　两种思路怎么选，来自哪道代表题</summary>
+ <h3>首选　${math(preferred)}</h3><p>另一种做法　${math(backup)}</p><div class="rCompare">${join(notes,(t,j)=>`<div><b>${['计算量','关键判断','分类讨论','适用范围'][j]}</b>${math(t)}</div>`)}</div>
+ <p>对应 ${esc(q.p.short)} 第 ${q.n} 题。保留所用模型，改变题目条件，分问方式可能不同。</p><div class="trainActs"><a href="#reduce/picks/balance/${i}">核对代表题 ${digits(i)} →</a>${ext(q.p.url,'打开原卷')}</div></details>
+ <div class="rTitle rTurn">${i>1?`<a href="${frURL(i-1)}">← 上一题</a>`:'<span></span>'}<small>12 题 · 30 问</small>${i<12?`<a href="${frURL(i+1)}">下一题 →</a>`:'<a href="#reduce/check">检查易错点 →</a>'}</div>
+ </article></section>`;
+}
+function commonList(code){
+ const check=code==='errors';
+ const sections=(check?cut.checks:cut.moves).map(row=>{
+  const ids=row.at(-1).split(' ').filter(id=>modelBy.has(id));
+  return [row.slice(0,-1),ids];
+ }).filter(([,ids])=>ids.length);
+ $('#main').innerHTML=cutTop('check','balance')+`<section class="trainWrap rWrap">
+ <div class="panel rSetup"><div class="rTitle"><h2>${check?'答完再检查':'不同章节里的同一步'}</h2><div class="scopeTabs"><a class="${check?'':'cur'}" href="#reduce/check">共同方法</a><a class="${check?'cur':''}" href="#reduce/check/errors">常见失误</a></div></div>
+ <p>${check?'做完每问，挑相关的条件验一遍。展开下方模型，可查看具体怎么检查。':'把相同的运算放在一起比较。先判断要做的那一步，再用题目给的条件确定具体公式。'}</p></div>
+ <div class="rCompare rMethods">${join(sections,([[title,line,note],ids],i)=>`<article class="panel rPanel"><span class="rKicker">${digits(i+1)}</span><h3>${esc(title)}</h3><p>${math(line)}</p>${note?`<div class="rMath">${math(note)}</div>`:''}<details class="rInfo"><summary>查看 ${ids.length} 个相关模型</summary><div class="tagset">${modelTags(ids)}</div></details>
+ <a href="#reduce/mini/${ids[0]}">做一道辨别题 →</a></article>`)}</div></section>`;
+}
+function compactPage(){
+ branchHash=location.hash;
+ const [,view,...parts]=branchHash.split('/'),[code,idx,flag]=parts;
+ if(view==='picks')return compactPicks(activePlan(code),idx,flag);
+ if(view==='tree'||view==='mini')return decision(parts,view==='mini');
+ if(view==='fresh')return freshExercise(code);
+ if(view==='check')return commonList(code);
+ return compactHome(activePlan(code));
+}
 
 window.addEventListener('hashchange',route);
 route();

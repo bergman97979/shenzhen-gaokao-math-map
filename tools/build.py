@@ -204,6 +204,111 @@ for i,mode in enumerate(['real','prep']):
 print('逐问切换',sum(map(len,training['switches'].values())),'推导',len(training['derive']),'实战',len(training['drills']),'小问',sum(len(q['parts']) for q in training['drills']))
 
 
-s=json.dumps(dict(training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+# Validate compact plans against exact paper IDs, dependencies and the concrete solutions.
+shortlists=json.loads((data/'shortlists.json').read_text('utf8'))
+compact=json.loads((data/'decisions.json').read_text('utf8'))
+leaf_paths=[]
+def walk_choices(node,depth=0):
+    if isinstance(node,str):
+        assert node in M['defs'] and 2<=depth<=4,(node,depth)
+        leaf_paths.append(node)
+        return
+    assert node['q'] and 2<=len(node['opts'])<=5
+    for prompt,target in node['opts']:
+        assert prompt and target
+        walk_choices(target,depth+1)
+for tree in compact['trees'].values():walk_choices(tree)
+assert set(leaf_paths)==compact['cards'].keys()==M['defs'].keys()
+assert all(len(v)==4 and all(v) for v in compact['cards'].values())
+assert sorted(k for r in compact['moves'] for k in r[-1].split())==sorted(M['defs'])
+assert set(k for r in compact['checks'] for k in r[-1].split())<=M['defs'].keys()
+focus=shortlists['prep']['balance']['practice']['list']
+assert len(focus)==12 and set(focus)==compact['fresh'].keys()==compact['routes'].keys()
+for k,q in compact['fresh'].items():
+    assert q['stem'] and len(q['parts'])>=2
+    assert {v for part in q['parts'] for v in part[1].split()}==set(sum(byq[k],[])),k
+    assert all(len(p)==4 and all(p) for p in q['parts'])
+# Independently exclude any set cover with fewer questions, using only the standard library.
+from functools import lru_cache
+def smaller_possible(marks,sets,limit):
+    if not marks:return limit>=0
+    keys={k:1<<i for i,k in enumerate(sorted(marks))}
+    masks={sum(keys[k] for k in marks & s) for s in sets}
+    masks=sorted(masks-{0},key=lambda x:(-bin(x).count('1'),x))
+    full=sum(keys.values())
+    @lru_cache(None)
+    def dfs(left,budget):
+        if not left:return True
+        if budget<=0:return False
+        candidates=sorted({i&left for i in masks}-{0},key=lambda i:(-bin(i).count('1'),i))
+        if not candidates or budget*bin(candidates[0]).count('1')<bin(left).count('1'):return False
+        trim=[]
+        for i in candidates:
+            if all(i&v!=i for v in trim):trim.append(i)
+        bybit=[[i for i in trim if i&bit] for bit in keys.values() if left&bit]
+        bybit.sort(key=len)
+        unavailable=set()
+        bound=0
+        for hit in bybit:
+            if unavailable.isdisjoint(hit):
+                bound+=1
+                if bound>budget:return False
+                unavailable.update(hit)
+        return any(dfs(left^v,budget-1) for v in bybit[0])
+    return dfs(full,limit)
+for mode,plans in shortlists.items():
+    group=qset(mode=='real')
+    recent={p['id'] for p in papers if p['year']>=2023 and p['kind']=='高考真题'};truth={k for k in group if k.split(':')[0] in recent}
+    assert len(truth)==21
+    allsets={k:set(sum(x,[])) for k,x in group.items()}
+    fullset=set(training[mode]['base']+training[mode]['extra'])
+    for goal,plan in plans.items():
+        main=set(plan['base']);extra=set(plan['via']);ms=main|extra
+        assert len(ms)==len(plan['base'])+len(plan['via'])
+        assert all(set(training['derive'][k][0])<=main for k in extra)
+        assert (goal=='all' or ms<=fullset) and ms<=set.union(*allsets.values())
+        stats=measure(ms,group)
+        assert plan['metrics']==stats[:3]+measure(ms,{k:group[k] for k in truth})[:3:2],(goal,plan['metrics'],stats)
+        for key in ['practice','clean']:
+            sol=plan[key];short=sol['list']
+            allowed={k:x for k,x in allsets.items() if key!='clean' or x<=ms}
+            eligible=ms & set.union(*allowed.values())
+            assert len(set(short))==len(short)==sol['bound'] and set(short)<=allowed.keys()
+            assert ms-eligible==set(sol['missing']) and eligible<=set.union(*(allowed[k] for k in short))
+            assert not smaller_possible(eligible,list(allowed.values()),sol['bound']-1),(mode,goal,key)
+    print(mode,'六档代表题下界核验通过')
+print('决策树',len(leaf_paths),'条路径',len(compact['cards']),'道小题','迁移练习',len(focus),'道',sum(len(q['parts']) for q in compact['fresh'].values()),'问')
+
+
+# A second proof of the minimum for the two default plans, independent of the solver.
+for mode,plans in shortlists.items():
+    history=mode=='real'
+    sample=qset(history)
+    original=set(training[mode]['base']+training[mode]['extra'])
+    recent={p['id'] for p in papers if p['kind']=='高考真题' and p['year']>=2023}
+    required={q[0][0] for q in sample.values() if q[0][0] in original}
+    for key,parts in sample.items():
+        labels=set(sum(parts,[]))
+        if key.split(':')[0] in recent and labels<=original:
+            required.update(labels)
+    for k in list(required):
+        if k in training[mode]['extra']:
+            required.update(training['derive'][k][0])
+    def chosen(name):
+        return set(plans[name]['base']+plans[name]['via'])
+    assert required==chosen('start')|chosen('exam')
+    assert required|{'N08'}==chosen('balance') and 'N08' not in required and 'N04' in required
+    count=measure(required,sample)[2]
+    minimum=147 if history else 32
+    total=plans['balance']['metrics'][2]
+    assert count<minimum<=total
+    assert (len(required),count,total)==((43,144,151) if history else (35,30,32))
+    print(mode, '独立验证必选项',len(required),'项，覆盖',count,'题，加入 N08 后',total,'题')
+assert all(len(row)==6 and all(row) for row in compact['routes'].values())
+assert sum(len(q['parts']) for q in compact['fresh'].values())==30
+assert sum(q.split(':')[0] in recent for q in focus)==9
+
+
+s=json.dumps(dict(shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

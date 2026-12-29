@@ -4,6 +4,28 @@
 
 两个入口各有题型地图、解题模型、试卷索引和大题拆解。“另开对照”可在另一个浏览器窗口或标签页打开另一套资料。无需登录，不保存学习记录。临时收藏只在当前页面保留。
 
+## 精简备考
+
+[深圳备考](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce)　[历年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#reduce)　[12 道代表题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/picks/balance/1)　[条件决策树](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/tree)　[12 道迁移练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#reduce/fresh/1)
+
+建议先选一份清单，按题号回看代表题，再做相应的原创题。辨别练习可限定在所选模型里，判断时保留全部可选分支。答完一道再展开第一行和失误提醒。“共同方法”列出不同章节能共用的 9 种做法和 9 类检查。
+
+| 深圳 9 份整卷 | 基础模型＋推导 | 能起手 | 覆盖整题 | 其中 4 份高考真题的整题 | 对应清单的最少代表题 |
+|---|---:|---:|---:|---:|---:|
+| 限时精简 | 20＋10 | 36/46 | 29/46 | 13/21 | 10 |
+| 近年真题 | 24＋9 | 37/46 | 27/46 | 16/21 | 11 |
+| 整题优先 | 25＋11 | 41/46 | 32/46 | 16/21 | 12 |
+| 保留原覆盖 | 29＋14 | 41/46 | 37/46 | 16/21 | 16 |
+
+“整题优先”以原路线能起手的题、近年高考中能覆盖的整题和最低整题数为约束。备考目标设为 32 道，历年目标设为 147 道。备考较原路线少 8 项，少覆盖 5 道深圳调研题，可查漏掉的题号和需要补的模型。历年 41 份真题单独求解，得到 29 个基础模型加 15 种推导，能起手 211 道、完整覆盖 151 道，配 15 道代表题。
+
+每个模型和推导各计一项，推导的基础必须一并选入。先满足目标再最小化项数。“限时精简”在基础最多 20、推导最多 10 的条件下，依次最大化完整题、近年高考完整题和能起手的题。“先学起手”只保留原有起手。“整卷全覆盖”才允许在原路线以外增加专项。不同目标单独计算，清单之间不一定存在包含关系。
+
+按所选清单求最少题号集合，要求每项在相应题的参考路径中实际出现。首选清单允许只练题中部分步骤，另外核算只选整题内全部步骤均可用的版本。若有无法练到的项目，单独列明。同样少的解可能不唯一。备考整题优先的 12 道均无额外步骤，含 9 道真题与 3 道调研题。12 道原创练习共 30 问，各题模型集合与对应原题相同，不参与选样或考频。当前两套题库合计 84 个不同模型，每个模型有一道辨别题。
+
+数据见 `data/decisions.json` 和 `data/shortlists.json`。如需复算，可在含 `highspy==1.16.1` 的 Python 3.12 环境运行 `python3 tools/optimize.py`，读取当前 `data.js` 中的原题、模型和训练路线，更新清单后再构建。常规构建无需安装求解器，使用独立的分支搜索验证各份代表题清单不能再减一道，并核对依赖、覆盖、练习编号及其关联。最少只对给定目标、题库和参考路径成立，不表示最少学习时间、熟练题量或未来成绩。
+
+
 ## 大题训练
 
 [深圳备考路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train)　[历史真题路线](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=real#train)　[逐问切换](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train/path)　[22 道原创盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?model=prep#train/test/1)
