@@ -315,7 +315,8 @@ function paperQuestion(current){
  <div class="rv-nav"><a href="${text(paper.url)}" target="_blank" rel="noopener">${paper.archive?'查看原题重排版':'打开原卷'} ↗</a>${source&&source!==paper.url?`<a href="${text(source)}" target="_blank" rel="noopener">${paper.id==='h2006u'?'校对来源':'核对用重排版'} ↗</a>`:''}
  <a href="?model=real&view=teacher#papers/${paper.id}">查看本卷索引</a></div>
  ${warning?`<div class="rv-care">${text(warning)}</div>`:''}
- <h3>关键步骤</h3>${stepText(window.SZ.review.tips[key])}
+ ${window.examGuide.link(paper.id,row[0])}
+ <details class="rv-brief"><summary>看关键步骤</summary>${stepText(window.SZ.review.tips[key])}</details>
  <div class="rv-related"><h3>练一道相关题</h3>${row.slice(2).map(linkCard).join('')}</div>
  </div>`;
 }
@@ -370,7 +371,7 @@ function moreLinks(kind,path,current){
  if(kind==='b')return '<div class="rv-nav rv-bottom"><a href="#learn/mind/m">看全部大题解法 ›</a></div>';
  const sub=kind==='k'&&path.length&&path[0]<8?'/'+path[0]:'';
  const focus=kind==='k'&&path[0]===1&&path[1]===1?'<a href="#learn/mind/c/1/2/0">五种幂函数图像 ›</a><a href="#learn/mind/c/1/4/0">指数和对数互逆 ›</a>':'';
- return `<div class="rv-nav rv-bottom">${path.length?'':'<a class="rv-start" href="#learn/mind/b">大题先练 ›</a>'}<a href="#learn/mind/p">按年份找真题 ›</a><a href="#learn/mind/c${sub}">${sub?'本章课标补充':'课标补充'} ›</a>${focus}</div>`;
+ return `<div class="rv-nav rv-bottom">${path.length?'':'<a class="rv-start" href="#learn/mind/b">常考基础练习 ›</a>'}<a href="#learn/mind/p">按年份找真题 ›</a><a href="#learn/mind/c${sub}">${sub?'本章课标补充':'课标补充'} ›</a>${focus}</div>`;
 }
 function mindScreen(format){
  if(!charts)charts=makeCharts(format);
@@ -408,6 +409,7 @@ function mindScreen(format){
  wrap().classList.toggle('sm-reading',reading);
  wrap().innerHTML=header+`<article class="sm-panel"><div class="sm-heading"><div><h1>${heading}</h1><p>${text(note)}</p></div>
  <div class="sm-tabs">${Object.entries(mapTabs).map(([key,label])=>`<a href="${mapHref(key)}" ${key===kind?'aria-current="page"':''}>${label}</a>`).join('')}</div></div>
+ ${!path.length?'<div class="guide-entry"><a href="#learn">大题解法导图　›</a><a href="#learn/paper">真题逐问详解　›</a></div>':''}
  ${crumbs}${current.original?paperQuestion(current):current.card?exampleCard(current):mapBoard(current,kind,path)}${moreLinks(kind,path,current)}</article>
  <div class="s-foot"><a class="s-library" href="?model=real&view=teacher#mind${kind==='k'||kind==='c'?'':kind==='m'||kind==='b'?'/solve':'/exam'}">教师资料 ${icon('right')}</a></div>`;
  if(!reading){
@@ -422,6 +424,11 @@ function mindScreen(format){
 function route(page,id,format){
  $('#dialog').classList.remove('s-menu');
  watchSize?.disconnect();
+ window.examGuide.stop();
+ wrap().classList.remove('guide');
+ if((page==='learn'||!page&&!library)&&window.examGuide.accept(id)){
+  paused=null;window.examGuide.route(id);return true;
+ }
  if(page==='learn'&&id==='mind'){mindScreen(format);return true}
  wrap().classList.remove('sm-page','sm-reading');
  if(paused&&(paused.hash===location.hash||paused.origin===location.hash)){

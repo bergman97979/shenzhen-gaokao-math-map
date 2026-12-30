@@ -340,6 +340,45 @@ for unit,level,aim,outcome,entries in review['course']:
     referenced.update(entries)
 assert review['extra'].keys()<=referenced<=ids|review['extra'].keys()
 print('原卷提示',len(official),'课标及拓展分支',len(review['course']),'补充练习',len(review['extra']),'合并后方法',len(review['methods']))
-s=json.dumps(dict(review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+
+# Check the paper IDs, exact order of sub-questions and short practice links.
+guide=json.loads((data/'path.json').read_text(encoding='utf8'))
+worked=json.loads((data/'worked.json').read_text(encoding='utf8'))
+recent_index={}
+for p in genuine:
+    if p['year']<2021:continue
+    for row in p['items']:
+        no=re.match(r'\d+',row[0])[0]
+        recent_index.setdefault(p['id']+':'+no,[]).append(row[0])
+assert len(recent_index)==123
+assert set(worked)==set(recent_index),set(worked)^set(recent_index)
+for key,q in worked.items():
+    assert q['title'] and q['given'] and [v['no'] for v in q['parts']]==recent_index[key],key
+    multi=int(key[1:3])<24
+    choose=int(key.split(':')[1])<=(12 if multi else 11)
+    assert len(q.get('options',[]))==(4 if choose else 0),key
+    for v in q['parts']:
+        assert all(v.get(k) for k in ['ask','signal','first','lines','answer','check']) and len(v['lines'])>=2,(key,v['no'])
+    if len(q['parts'])==1:
+        assert q['parts'][0]['first']==q['parts'][0]['lines'][0],key
+    if choose:
+        a=re.match(r'[A-D]+',q['parts'][0]['answer'])[0]
+        assert a==''.join(sorted(set(a))) and (len(a)==1)==(int(key.split(':')[1])<=8),key
+assert sum(len(q['parts']) for q in worked.values())==166
+assert sum(len(q['parts'])>1 for q in worked.values())==33
+entries=[m for g in guide['groups'] for m in g['lessons']]
+assert len(guide['groups'])==6 and len(entries)==18
+for m in entries:
+    assert len(m['pair'])==2 and all(v['q'] and v['steps'] and v['a'] for v in m['pair'])
+    for ref in m['refs']:
+        key,part=ref.split('.')
+        assert key in recent_index and 1<=int(part)<=len(recent_index[key]),ref
+target=[r['refs'][0].split('.')[0] for r in entries]+[r[0] for r in guide['hard']]
+assert len(set(target))==len(target)==25 and set(target)<=set(recent_index)
+assert sum(len(worked[k]['parts'])>1 for k in target)==24
+print('大题路线',len(entries),'题型',len(target),'例题','真题详解',len(worked),'题',sum(len(r['parts']) for r in worked.values()),'条')
+
+
+s=json.dumps(dict(worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

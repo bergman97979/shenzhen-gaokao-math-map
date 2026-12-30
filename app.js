@@ -240,7 +240,7 @@ function showPapers(){
  $('#paperView').innerHTML=p?`<div class="paperHead">${ctrl('backPapers','',I('back')+' 试卷列表','mback')}<div class="row"><span class="badge f2">${origin(p)}</span><span>${p.extraSource?ext(p.extraSource,'补充核对')+'　':''}${p.alt?ext(p.alt,'另一来源')+'　':''}${ext(p.url,'打开原始来源')}</span></div>
  <h2>${esc(p.title)}</h2><p>${esc(p.coverage)}${p.archive?' 原卷链接为公开重排版。':''}</p><p>${sample().includes(p)?'本卷计入当前考频。':'本资料不计入当前考频。'} ${p.kind==='高考真题'?'点开关键步骤看原题思路，':''}点击题型做相关练习。</p>${(p.big||[]).length?'<a class="goBig" href="#big/'+p.id+'">本卷大题拆解 →</a>':''}</div>
  <div class="sheet"><div class="thead"><b>题号</b><b>考法摘要</b><b>对应题型</b></div>
- ${join(hits(p),([no,desc,...ids])=>`<div class="qrow"><b>${esc(no)}<small>${format(p,[no])}题</small>${format(p,[no])==='解答'&&p.big?.some(v=>Number(v[0])===parseInt(no,10))?'<a class="tiny" href="#big/'+p.id+'/'+parseInt(no,10)+'">拆解 ↗</a>':''}</b><span>${esc(desc)}${rowModels(p,no)}</span><span class="qrefs">${join(ids,id=>`<a href="#card/${id}">${esc(indexed.get(id).name)}</a>`)}</span></div>`)}
+ ${join(hits(p),([no,desc,...ids])=>`<div class="qrow"><b>${esc(no)}<small>${format(p,[no])}题</small>${format(p,[no])==='解答'&&p.big?.some(v=>Number(v[0])===parseInt(no,10))?'<a class="tiny" href="#big/'+p.id+'/'+parseInt(no,10)+'">拆解 ↗</a>':''}</b><span>${esc(desc)}${window.examGuide.link(p.id,no,true)}${rowModels(p,no)}</span><span class="qrefs">${join(ids,id=>`<a href="#card/${id}">${esc(indexed.get(id).name)}</a>`)}</span></div>`)}
 </div>`:'<div class="empty">清除筛选或换一个关键词试试。</div>';
  $('#paperView').scrollTop=0;
 }
@@ -437,7 +437,7 @@ function rowModels(p,no,show=false){
 function rowSample({p,r,ids,hint},id){
  const deep=p.big?.some(b=>Number(b[0])===baseNo(r)),url=deep?'#big/'+p.id+'/'+baseNo(r):'#papers/'+p.id;
  return `<section class="worked"><div><a href="${url}">${esc(p.short)} · 第 ${esc(r[0])} 题 ↗</a>${p.complete?'':'<small>补充样本</small>'}<a class="checkQ" href="#card/${r[2]}">${esc(indexed.get(r[2]).name)}</a></div>
- <h4>${math(r[1])}</h4><p><strong>代入</strong>${math(hint)}</p>${sourceNote(p,r[0])}${!id||ids.length>1?learnPath(ids,id):''}</section>`;
+ <h4>${math(r[1])}</h4>${window.examGuide.link(p.id,r[0],true)}<p><strong>代入</strong>${math(hint)}</p>${sourceNote(p,r[0])}${!id||ids.length>1?learnPath(ids,id):''}</section>`;
 }
 function priorityNote(){
  return `<details class="mNote"><summary>优先级怎么算</summary><div>在${real?'27 年真题里，同年文理卷合算一年':'4 份真题和 5 份深圳市级调研整卷里，每卷只算一次'}。同一模型在至少五分之一的样本中用过就列入先学，即 ≥ ${minUse} ${unit}。“共同”是两套先学名单的交集，包含在先学组内。先按使用${real?'年份数':'卷数'}排序，再看作为第一步的${real?'年份数':'卷数'}。${real?'历年选做题也算在内，现行备考请切到右侧题库。':'节选与校卷只作例题。'}<br>按所选解法，先学组能给出 ${starts.length} / ${countedSolve.length} 条整卷大题记录的第一步。记录有整题也有小问，后续可能还要接其他模型。这个比例只描述样本，不能换算成得分。</div></details>`;
@@ -657,7 +657,7 @@ function bigPage(){
  ${s.complete?`<div class="howLinks"><a href="#train/path/${s.id}:${n}">逐问练习模型切换 →</a>${originalAt(s.id+":"+n)?`<a href="${urlTest(originalAt(s.id+":"+n))}">练一道同类原创题 ↗</a>`:""}</div>`:""}
  <div class="steps">${join([['第一步',first],['往下做',next],['检查与换路',check]],([label,copy])=>`<div><b>${label}</b><p>${math(copy)}</p></div>`)}</div>
  <h3>${rows.length>1?'分小问看解法':'这道题用到的方法'}</h3>
- ${join(rows,([name,txt,...keys])=>`<div class="piece"><b>${esc(name)}</b><section><p>${esc(txt)}</p>${join(keys,k=>`<a href="#card/${k}">${esc(indexed.get(k).name)} <small>${indexed.get(k).methods.length} 种解法</small></a>`)}${rowModels(s,name,true)}</section></div>`)}
+ ${join(rows,([name,txt,...keys])=>`<div class="piece"><b>${esc(name)}</b><section><p>${esc(txt)}</p>${window.examGuide.link(s.id,name,true)}${join(keys,k=>`<a href="#card/${k}">${esc(indexed.get(k).name)} <small>${indexed.get(k).methods.length} 种解法</small></a>`)}${rowModels(s,name,true)}</section></div>`)}
  <a class="goBig" href="#papers/${s.id}">查看本卷所有题号 →</a></article></section>`;
  const active=$('.bigList .active'),list=$('.bigList');
  if(active){list.scrollTop=active.offsetTop-list.offsetTop-list.clientHeight/3;list.scrollLeft=active.offsetLeft-list.offsetLeft-10}
