@@ -36,7 +36,7 @@ function head(title,body,wide=false,tab=''){
  document.title=title+' · 深圳高考数学';
  document.body.dataset.mode='learn';document.body.classList.remove('hasCard','hasPaper');
  main.className='guide'+(wide?' fg-wide':'');
- const links=[['','解题导图'],['paper','历年真题'],['city','深圳模拟'],['mind','全部考点']];
+ const links=[['','全科导图'],['paper','历年真题'],['city','深圳模拟'],['mind','真题总图']];
  main.innerHTML=`<div class="fg-head"><a class="fg-logo" href="#learn">${icon('book')}深圳高考数学</a>
  <div class="fg-nav">${links.map(([id,t])=>`<a href="${root}${id?'/'+id:''}" ${tab===id?'aria-current="page"':''}>${t}</a>`).join('')}</div></div>
  ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a></footer>`;
@@ -75,11 +75,11 @@ function wires(canvas){
   svg.insertAdjacentHTML('beforeend',`<path d="M ${x} ${hub.bottom-bb.top} V ${pos.top-bb.top}" stroke="#94aaca"/>`)
  }
 }
-function home(){
- head('解题导图',`<section class="fg-panel fg-map">
+function quickMap(){
+ head('大题起手速查',`<section class="fg-panel fg-map">
  <div class="fg-intro"><div><h1>今天只补不会的那一步</h1><p>先测 6 题，答对又有把握的直接跳过。</p></div><a class="fg-go" href="#learn/scan">开始自测 ${icon('arrow')}</a></div>
- ${coach.mapTabs('')}<div class="fg-tree"><svg class="fg-edges" aria-hidden="true"></svg>
- <div class="fg-hub">${icon('map')}<b>解题思维导图</b><small>看题目条件，选一条路</small></div>
+ ${coach.mapTabs('fastmap')}<div class="fg-tree"><svg class="fg-edges" aria-hidden="true"></svg>
+ <div class="fg-hub">${icon('map')}<b>大题起手速查</b><small>7 类任务 · 28 个起手提示</small></div>
  ${window.SZ.focus.atlas.slice(0,6).map((g,i)=>`<section class="fg-node ${i%2?'fg-right':'fg-left'}" style="--ink:${tint[i]}">
  <a class="fg-title" href="#learn/topic/${i+1}">${mark(i)}<b>${g.name}</b>${icon('arrow')}</a>
  <div class="fg-pairs">${g.items.map((m,j)=>`<a href="#learn/leaf/${m.id}"><span>${m.cue}</span>${icon('arrow')}<b>${m.act}</b></a>`).join('')}</div>
@@ -97,7 +97,7 @@ function listRef(ref){
 }
 function lesson(i){return coach.lesson(i)}
 function sprint(){
- head('压轴题怎么拆',`<section class="fg-panel">${topbar(root,'大题导图')}<h1>压轴题怎么拆</h1><p class="fg-note">先写第一问，再看它留下了什么。展开答卷中的“这一步怎么想到？”查看推理。</p>
+ head('压轴题怎么拆',`<section class="fg-panel">${topbar(root,'全科导图')}<h1>压轴题怎么拆</h1><p class="fg-note">先写第一问，再看它留下了什么。展开答卷中的“这一步怎么想到？”查看推理。</p>
  <a class="fg-minor fg-block" href="#learn/challenge">7 道原创压轴题 · 换题检验 ${icon('arrow')}</a>
  ${hard.map(([key,t,p])=>`<a class="fg-item" href="${qHref(key)}"><div><small>${label(key)}</small><b>${h(t)}</b><p>${h(p)}</p></div>${icon('arrow')}</a>`).join('')}</section>`);
 }
@@ -162,7 +162,7 @@ function exam(key,n,full=false){
  <div class="fg-proof" hidden><div class="cp-solution-flow" hidden>${coach.roadmap(key,n)}</div><h2>参考答卷</h2>${proof(v,key,n)}</div></div>
  <div class="fg-actions"><button class="fg-minor fg-clue">${icon('bulb')}看第一步</button><button class="fg-minor fg-step" hidden>下一步</button><button class="fg-go fg-open">看完整答卷 ${icon('down')}</button></div>
  <div class="fg-end" hidden>${window.SZ.coach.gaps[key]?`<a class="fg-item" href="#learn/extra/${key.replace(':','/')}">同类补强题 ${icon('arrow')}</a>`:''}<div class="fg-top"><button class="fg-hide">收起重做</button><a class="fg-go" href="${nxt}">${more?'下一问':nxt===url?'返回本卷':'下一题'} ${icon('arrow')}</a></div>
- ${focus.after(key,n)}${!more?focus.extraLink(key):''}${related.length?'<h2>回到解题导图</h2>'+related.map(m=>`<a class="fg-item" href="${methodURL(m.index)}">${m.cue} → ${m.action}${icon('arrow')}</a>`).join(''):''}</div>`}
+ ${compass.related(key,n)}${focus.after(key,n)}${!more?focus.extraLink(key):''}${related.length?'<h2>相关的起手方法</h2>'+related.map(m=>`<a class="fg-item" href="${methodURL(m.index)}">${m.cue} → ${m.action}${icon('arrow')}</a>`).join(''):''}</div>`}
  <small class="fg-fine">题意据原卷重述。解法供核对步骤，阅卷以正式评分细则为准。</small></section>`,false,mock?'city':'paper');
  if(full)return;
  const hint=$('.fg-reading>.fg-hint'),show=$('.fg-proof'),lines=all('.fg-proof .fg-lines li'),step=$('.fg-step'),clue=$('.fg-clue');
@@ -294,8 +294,12 @@ function test(chapter,batch=0){
 const common={main,$,all,h,math,icon,mark,tint,lessons,groups,worked,papers,head,fit,numbered,methodURL,topbar,root,qHref,listRef,fullPart,type,label,number,home,answerBox};
 const coach=window.makeCoach(common);
 const focus=window.makeFocus({...common,coach});
+const compass=window.makeCompass({...common,coach});
+function home(){return compass.home()}
 function route(id){
  const [,,a,b,c]=location.hash.slice(1).split('/');
+ if(compass.routes.includes(id))return compass.render(id,a,b,c);
+ if(id==='fastmap')return quickMap();
  if(focus.routes.includes(id))return focus.render(id,a,b,c);
  if(coach.routes.includes(id))return coach.render(id,a,b);
  switch(id){
@@ -311,5 +315,5 @@ function route(id){
 }
 main.addEventListener('toggle',()=>{if(main.classList.contains('guide'))fit()},true);
 document.fonts.addEventListener('loadingdone',()=>{if(main.classList.contains('guide')){all('.katex').forEach(e=>delete e.dataset.base);fit()}});
-return {route,stop,link,accept:id=>!id||focus.routes.includes(id)||coach.routes.includes(id)||['city','test','sprint','how','topic','paper','exam','full'].includes(id)};
+return {route,stop,link,accept:id=>!id||id==='fastmap'||compass.routes.includes(id)||focus.routes.includes(id)||coach.routes.includes(id)||['city','test','sprint','how','topic','paper','exam','full'].includes(id)};
 })();

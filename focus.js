@@ -39,8 +39,9 @@ function read(dom){
 const gicon=i=>i===6?icon('map'):mark(i);
 function tree(i){
  const group=atlas[i];if(!group)return env.home();
- screen(group.name,i,`${topbar(root,'大题导图',i===6?'<a href="#learn/sprint">压轴题</a>':`<a href="#learn/test/${i+1}">测基础</a>`)}
- <div class="fg-chapter">${gicon(i)}<h1>${group.name}</h1></div>
+ screen(group.name,i,`${topbar(root,'全科导图',i===6?'<a href="#learn/sprint">压轴题</a>':`<a href="#learn/test/${i+1}">测基础</a>`)}
+ <div class="fg-chapter">${gicon(i)}<h1>${group.name} · 起手速查</h1></div>
+ <div class="cm-redirect">${i===0?'下面四条只帮你起步。<a href="#learn/module/3/5">解三角形的 19 种考法 ›</a><a href="#learn/unit/3">三角函数与解三角形 · 5 个专题 70 种考法 ›</a>':`<a href="${i===6?'#learn':'#learn/unit/'+[3,5,7,4,2,6][i]}">${i===2?'计数与概率':i===6?'查看全科导图':'查看这一部分的考法'} ›</a>${i===2?'<a href="#learn/unit/8">统计与推断 ›</a>':''}`}</div>
  <h2 class="mx-sub">${group.start}</h2>${$m(group.why,'mx-intro')}
  <div class="mx-tree">${group.items.map((x,j)=>`<a class="mx-knot fg-limb" href="${leaf(x.id)}">
  <div class="mx-heading"><strong>${x.cue}</strong>${arr}<b>${x.act}</b></div>
@@ -54,12 +55,13 @@ function leafPage(k){
   const [key,n]=r.split('.'),meta=window.SZ.coach.hinges[r];
   return `<a class="fg-item" href="${target(r)}"><div><small>${titleOf(r)}</small>${$m(meta?meta.route[0]:worked[key].title,'mx-reftext')}</div>${arr}</a>`
  }).join('');
- screen(x.act,i,`${topbar(topic(i),me.name,'<a href="#learn">大题导图</a>')}
+ screen(x.act,i,`${topbar(topic(i),me.name,'<a href="#learn">全科导图</a>')}
  <small class="fg-kicker">看到　${x.cue}</small><h1>${x.act}</h1>
  ${$m(x.eq,'fg-rule')}${$m(x.move)}
  <div class="mx-one"><h2>先试一步</h2>${$m(x.sample.q)}<div class="fg-answer"></div>
  <div class="mx-reply" hidden></div></div>
  ${fold('最容易漏哪一点', $m(x.risk))}
+ ${i===0?link('#learn/module/3/5','解三角形的 19 种考法','cp-ref'):''}
  <h2>试一道真题</h2>${list}
  ${link(future(x.id),'隔两天再练 · '+paperNo(x.id),'cp-ref')}
  ${x.lesson?link(methodURL(x.lesson-1),'需要从基础开始？','fg-minor fg-block'):''}`);
@@ -193,7 +195,7 @@ function scan(batch=0){
   clock(origin,limit)
  };
  function intro(){
-  screen('先找一处不会的',0,`${topbar(root,'大题导图')}<h1>只练没写对的</h1>
+  screen('先找一处不会的',0,`${topbar(root,'全科导图')}<h1>只练没写对的</h1>
   <p>先试 ${total} 道小题，有把握又答对的跳过复习。只补弱项，最后独立写一问真题。</p>
   <div class="mx-batches">${sets.map((a,i)=>`<a href="#learn/scan/${i+1}" ${i===batch?'aria-current="page"':''}>${i===4?'新定义':'第 '+(i+1)+' 组'}</a>`).join('')}</div>
   <label class="fg-clock">平时学同一组用 <select aria-label="常规学习分钟数">${[30,50,60,90,120,0].map(d=>`<option value="${d}" ${d===50?'selected':''}>${d?d+' 分钟':'不设目标'}</option>`).join('')}</select></label>
@@ -256,7 +258,7 @@ function scan(batch=0){
  function finish(){
   const end=Date.now(),left=miss.filter(v=>!v.ret),first=left[0]?.x||miss[0]?.x||sequence[0];
   const intro=left.length?'先补「'+first.cue+'」':miss.length?'换题算对了，试一问真题':'基础全对，直接试真题';
-  screen('本组结果',0,`${topbar(root,'大题导图',time)}
+  screen('本组结果',0,`${topbar(root,'全科导图',time)}
    <h1>${intro}</h1>
    <div class="fg-stats"><h2>短测与订正 ${when(end-origin)}</h2>
    <p>初测答对 ${tries} / ${total}　·　${when(opener-origin)}</p>
@@ -329,7 +331,7 @@ function scan(batch=0){
   const budget=limit?`<p class="fg-note">参照平时 ${limit/6000} 分钟，尝试目标 ${when(limit)}。${!independent?'本次未独立写全真题，暂不比较快慢。':duration>limit?'比目标多用 '+when(duration-limit)+'。':'用时在目标内，隔天再用新题检验。'}</p>`:'';
   const follow=future(x.id);
   const followText='隔两天复测 · '+paperNo(x.id);
-  screen('这组练完了',x.i,`${topbar(root,'大题导图')}<h1>${status}</h1>
+  screen('这组练完了',x.i,`${topbar(root,'全科导图')}<h1>${status}</h1>
    <div class="fg-stats"><h2>共用 ${when(duration)}</h2>${budget}
    <p>初测 ${tries} / ${total} 题答对，跳过 ${total-miss.length} 处复习。</p>
    ${miss.length?`<p>订正后换题答对 ${second} / ${miss.length} 题。</p>`:''}
@@ -352,7 +354,7 @@ function extraLink(key){
 function challenge(i){
  const k=hardKeys[i],q=window.SZ.focus.hard[k];
  if(!q){
-  screen('压轴题换题检验',0,`${topbar(root,'大题导图','<a href="#learn/sprint">先看真题</a>')}
+  screen('压轴题换题检验',0,`${topbar(root,'全科导图','<a href="#learn/sprint">先看真题</a>')}
    <h1>换个问法，还会写吗？</h1><p>七道原创题，每道三问。先合上讲义独立写，核对时再找它和真题共用了哪一步。</p>
    <div class="cp-deck">${hardKeys.map((key,j)=>`<a href="${challengeLink(j)}">第 0${j+1} 题</a>`).join('')}</div>
    ${fold('按对应的高考题找',hardKeys.map((key,j)=>link(challengeLink(j),label(key),'fg-item')).join(''))}
@@ -408,7 +410,7 @@ function revisit(id){
  const x=leaves[id-1],v=window.SZ.focus.revisit[id];
  const rnd=j=>{const rest=leaves.filter(t=>t.id!==j);return future(rest[Math.floor(Math.random()*rest.length)].id)};
  if(!x||!v){
-  screen('隔天复测',0,`${topbar(root,'大题导图')}<h1>隔天复测</h1>
+  screen('隔天复测',0,`${topbar(root,'全科导图')}<h1>隔天复测</h1>
   <p>按上次提示的编号选题。没有编号就抽一题。不看笔记，先在纸上写出理由和结论。</p>
   ${link(rnd(0),'随机抽一道')}
   <div class="fg-tabs mx-tabs"><a aria-current="page" href="#learn/revisit">卷面题</a><a href="#learn/later">基础题</a></div>

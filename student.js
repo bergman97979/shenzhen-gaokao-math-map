@@ -400,8 +400,14 @@ function mindScreen(format){
   $('#lesson').insertAdjacentHTML('beforeend',sourceNote(current));
   return;
  }
+ const methodView=(kind==='m'||kind==='b')&&path.length>0;
+ const subjectId=kind==='k'||kind==='c'?path[0]:kind==='e'?path[1]:methodView?[3,1,2,4,6][path[0]]:undefined;
+ const moreMap=methodView&&kind==='m'&&path[0]===2&&current.label==='解三角形'?'这里只列真题大题常用的四种解法。':methodView?'这里只列历年大题用到的解法。':'';
+ const combined=methodView&&[1,3,4].includes(path[0]);
+ const moreChapters=combined?({1:[1,2],3:[5,6],4:[7,8]})[path[0]]:[];
+ const full=combined?`<div class="guide-entry">${moreMap}${moreChapters.map(i=>`<a href="#learn/unit/${i}">${window.SZ.groups[i-1]}　›</a>`).join('')}</div>`:subjectId<8?`<div class="guide-entry">${moreMap}<a href="#learn/unit/${subjectId+1}">${subjectId===2?'三角专题 · 5 个专题 70 种考法':'看本章考法和例题'}　›</a>${subjectId===2&&!current.card?'<a href="#learn/module/3/5">解三角形 · 19 种考法　›</a>':''}${current.card&&!current.card.added?`<a href="#learn/item/${current.card.id}">${subjectId===2?'看分步图解':'打开同类解法'}　›</a>`:''}</div>`:'';
  const reading=!!(current.card||current.original);
- const heading=kind==='b'?'大题先练':kind==='c'?'课标补充':kind==='p'?'真题关键步骤':'思维导图';
+ const heading=kind==='b'?'大题先练':kind==='c'?'课标补充':kind==='p'?'真题关键步骤':'真题思维导图';
  const note=kind==='b'?'从两套题库里都常见的解法开始，选一道试试。':current.card?'先自己试一遍，卡住再看提示。':current.original?'对照原卷，先想第一步。':kind==='c'?(current.goal?current.level+' · '+current.goal:'按知识点补基础 · 练习不计入真题考频'):kind==='p'?'选年份、试卷、题型，再点题号。':'2000—2026 年高考真题 · 点分支继续看';
  const crumbs=path.length?`<div class="sm-crumb"><a class="sm-up" href="${back}">${icon('back')}上一级</a>
  ${path.length>1?`<a href="${mapHref(kind)}">回总图</a>`:''}</div>`:'';
@@ -409,8 +415,8 @@ function mindScreen(format){
  wrap().classList.toggle('sm-reading',reading);
  wrap().innerHTML=header+`<article class="sm-panel"><div class="sm-heading"><div><h1>${heading}</h1><p>${text(note)}</p></div>
  <div class="sm-tabs">${Object.entries(mapTabs).map(([key,label])=>`<a href="${mapHref(key)}" ${key===kind?'aria-current="page"':''}>${label}</a>`).join('')}</div></div>
- ${!path.length?'<div class="guide-entry"><a href="#learn">大题解法导图　›</a><a href="#learn/paper">真题逐问详解　›</a></div>':''}
- ${crumbs}${current.original?paperQuestion(current):current.card?exampleCard(current):mapBoard(current,kind,path)}${moreLinks(kind,path,current)}</article>
+ ${!path.length?'<div class="guide-entry"><a href="#learn">全科思维导图　›</a><a href="#learn/paper">真题逐问详解　›</a></div>':''}
+ ${crumbs}${full}${current.original?paperQuestion(current):current.card?exampleCard(current):mapBoard(current,kind,path)}${moreLinks(kind,path,current)}</article>
  <div class="s-foot"><a class="s-library" href="?model=real&view=teacher#mind${kind==='k'||kind==='c'?'':kind==='m'||kind==='b'?'/solve':'/exam'}">教师资料 ${icon('right')}</a></div>`;
  if(!reading){
   drawWires();

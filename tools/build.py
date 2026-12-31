@@ -32,6 +32,7 @@ for f in sorted(data.glob('cards-*.txt')):
         variants=[]
         for i,m in enumerate(methods):
             title,steps,pitfall,risks=m.split('~')
+            assert not re.search(r'[0-9a-zA-Z)）]\^\(',steps), (cid,'use superscripts for powers')
             steps=steps.split('^');risks=risks.split('、')
             assert all([title,*steps,pitfall,*risks]) and len(steps)>1,(cid,title)
             assert title not in [v['title'] for v in variants],cid
@@ -471,6 +472,26 @@ for k,x in focus['hard'].items():
     assert x['given'] and x['title'] and x['transfer'] and len(x['parts'])==3,k
     assert all(p['ask'] and p['why'] and p['answer'] and p['check'] and len(p['lines'])>=3 for p in x['parts']),k
 
-s=json.dumps(dict(focus=focus,coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+compass=json.loads((data/'compass.json').read_text(encoding='utf8'))
+bulk=compass['sets']
+additional=compass['extra']
+assert len(additional)==16 and not set(additional)&ids
+assert set(bulk)=={c['topic']for c in cards if c['g']!=8}
+listed=[t for ms in bulk.values()for m in ms for t in m[3].split()]
+assert len(set(listed))==len(listed)
+assert set(listed)==set(additional)|{c['id']for c in cards if c['g']!=8}
+for top,ms in bulk.items():
+    assert all(len(m)==4 and all(m)for m in ms)
+    assert set(t for m in ms for t in m[3].split() if t not in additional)=={c['id']for c in cards if c['topic']==top}
+tri=compass['examples']
+assert len(tri)==70 and set(tri)=={k for name,ms in bulk.items()if topicindex[name]==2 for m in ms for k in m[3].split()}
+for item in tri.values():
+    assert all(item[x]for x in ('q','idea','eq','action','answer','trap'))and len(item['lines'])>=3 and all(item['lines'])
+assert set(compass['transfer'])==set(tri)
+assert len(set(c['q'] for c in compass['transfer'].values())) == len(tri)
+for cid,v in compass['transfer'].items():
+    assert v['q'] != tri[cid]['q'] and all(v[x] for x in ('q','same','answer','trap')) and len(v['lines'])>=2 and all(v['lines']),cid
+print('全科分图',len(bulk),'解法组',sum(map(len,bulk.values())),'主图考法',len(listed),'三角例题',len(tri))
+s=json.dumps(dict(compass=compass,focus=focus,coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

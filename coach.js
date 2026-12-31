@@ -72,7 +72,7 @@ function lesson(i){
  env.answerBox(b,()=>{},false);
 }
 function mapTabs(active){
- return `<div class="cp-tabs" aria-label="切换导图">${[['','大题'],['same','一式多用'],['short','选择填空']].map(([k,t])=>`<a href="#learn${k?'/'+k:''}" ${k===active?'aria-current="page"':''}>${t}</a>`).join('')}</div>`;
+ return `<div class="cp-tabs" aria-label="切换导图">${[['','全科导图'],['fastmap','大题起手'],['same','一式多用'],['short','选择填空']].map(([k,t])=>`<a href="#learn${k?'/'+k:''}" ${k===active?'aria-current="page"':''}>${t}</a>`).join('')}</div>`;
 }
 function same(i){
  const item=shared[i];
@@ -82,7 +82,7 @@ function same(i){
    <div class="cp-spine">${shared.map((x,j)=>`<a class="cp-bough" ${palette(j)} href="#learn/same/${j+1}"><small>${x.cue}</small><div><b>${x.move}</b>${arrow}</div><p>${x.cases.map(z=>z.name).join('　·　')}</p></a>`).join('')}</div>`));
   return
  }
- screen(item.move,plainSection(i,`${topbar('#learn/same','一式多用','<a href="#learn">大题导图</a>')}
+ screen(item.move,plainSection(i,`${topbar('#learn/same','一式多用','<a href="#learn">全科导图</a>')}
  <small class="fg-kicker">${item.cue}</small><h1>${item.move}</h1>${atext(item.rule,'fg-rule')}
  <div class="cp-spine">${item.cases.map((c,j)=>`<div class="cp-bough"><h3>${c.name}</h3>${atext(c.q)}
  ${more('看怎么换成同一个算式',atext(c.match)+atext(c.line,'cp-calc')+refButton(c.ref,'相关真题 · '+cpref(c.ref)))}</div>`).join('')}</div>
@@ -112,7 +112,7 @@ function strengthen(key){
  const gap=gaps[key];
  const keylist=Object.keys(gaps),href=k=>home+'/extra/'+k.replace(':','/');
  if(!gap){
-  screen('深圳模拟补强',plainSection(2,`${topbar(home,'大题导图')}<h1>深圳模拟补强</h1>
+  screen('深圳模拟补强',plainSection(2,`${topbar(home,'全科导图')}<h1>深圳模拟补强</h1>
   <p class="fg-note">按深圳市级模拟题选出的八个难点。先做原创练习，再回看原卷。这里的题不计入真题导图。</p>
   <div class="cp-spine">${keylist.map(k=>`<a class="cp-bough" href="${href(k)}"><small>${paperName(k)} · 第 ${k.split(':')[1]} 题</small><div>${atext(gaps[k].cue,'cp-calc')}${arrow}</div></a>`).join('')}</div>
   <div class="cp-minilinks"><a href="?model=prep&view=teacher#papers">全部备考试卷 ${arrow}</a></div>`));return
@@ -148,7 +148,7 @@ function practice(i,mode){
  function intro(){
   const label=alone?titles[0]:'只练一问';
   const heading=alone?'先在纸上写完整过程':'先选一步，再写一问';
-  screen(label,plainSection(m.i,`${topbar(home,'大题导图')}<small class="fg-kicker">${label} · ${pad(i+1)}</small><h1>${heading}</h1>
+  screen(label,plainSection(m.i,`${topbar(home,'全科导图')}<small class="fg-kicker">${label} · ${pad(i+1)}</small><h1>${heading}</h1>
   ${alone?`<p>${late?'建议与上一次相隔两天。合上讲义，做完再看解答。':'先写在纸上，再填一个数。还要对照答卷检查理由。'}</p>`:`<label class="cp-select">这次练习<select aria-label="换一道练习">${lessons.map((item,z)=>`<option value="${z}" ${z===i?'selected':''}>${pad(z+1)}　${groups[item.i].name} · ${item.cue}</option>`).join('')}</select></label><p>准备纸和笔。选对就直接做真题，卡住时只补缺的那一步。</p>${flow(['选关键一步','写真题','换题检查'],['先试','再写','最后'])}
   <label class="fg-clock">平时练同类题用 <select aria-label="平时同类练习分钟数">${[30,50,60,90,120,0].map(t=>`<option value="${t}" ${t===50?'selected':''}>${t?t+' 分钟':'不设目标'}</option>`).join('')}</select></label>
   <p class="cp-goal fg-note"></p>`}
@@ -261,7 +261,7 @@ function reveal(sel){
 }
 function deck(mode){
  const late=mode==='later';
- screen(late?'隔天复测':'换题自测',plainSection(0,`${topbar(home,'大题导图')}<h1>${late?'隔天复测':'换题自测'}</h1><p>按上次的题号选一题。这里先藏起章节和公式，做完再对照。</p>
+ screen(late?'隔天复测':'换题自测',plainSection(0,`${topbar(home,'全科导图')}<h1>${late?'隔天复测':'换题自测'}</h1><p>按上次的题号选一题。这里先藏起章节和公式，做完再对照。</p>
  ${late?'<div class="fg-tabs mx-tabs"><a href="#learn/revisit">卷面题</a><a href="#learn/later" aria-current="page">基础题</a></div>':''}
  <div class="cp-deck">${lessons.map((m,j)=>`<a href="#learn/${mode}/${j+1}">第 ${pad(j+1)} 题</a>`).join('')}</div>
  <small class="fg-fine">不记作答历史。两组是不同的原创题，难度可能略有差别。</small>`))
@@ -275,7 +275,7 @@ function priority(part){
  const i=sections[+part]?+part:0,[title,intro,qs]=sections[i];
  const buttons=sections.map(([t],j)=>`<a href="#learn/route/${j}" ${i===j?'aria-current="page"':''}>${t}</a>`).join('');
  const items=qs.map(([k,t,p],j)=>`<a class="fg-item" href="${i===3?'#learn/solo/'+k.replace(':','/'):qHref(k)}"><span class="fg-no">${pad(j+1)}</span><div><small>${label(k)}</small><b>${t||'独立写完 '+worked[k].parts.length+' 个分问'}</b>${p?'<p>'+p+'</p>':''}</div>${arrow}</a>`).join('');
- screen('分层练真题',plainSection(i,`${topbar(home,'大题导图','<a href="#learn/paper">按年份找</a>')}<h1>先练哪一道？</h1>
+ screen('分层练真题',plainSection(i,`${topbar(home,'全科导图','<a href="#learn/paper">按年份找</a>')}<h1>先练哪一道？</h1>
  <div class="fg-tabs cp-route">${buttons}</div><p>${intro}</p>${items}
  ${i===2?go('#learn/challenge','原创压轴题 · 换题检验',true):''}
  ${more('为什么选这些题？','<p>2021—2026 年的 33 道大题，按教师库标记的 53 种做法选了 22 道，分三组练。每道都按整题计算，剩下 11 道单列给你自测。</p><p>每种做法在 22 道中至少出现一次。会不会自己想到，要用没做过的题检验。若在其他入口已做过某题，换一道。</p>')}`),'paper');
