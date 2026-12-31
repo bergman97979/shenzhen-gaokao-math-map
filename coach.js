@@ -284,41 +284,41 @@ function priority(part){
 
 function solo(key){
  const q=worked[key];if(!q||q.parts.length<2)return priority(3);
- const mock=key.startsWith('s'),exit=mock?'#learn/city/'+key.split(':')[0]:'#learn/route/3';
+ const mock=key.startsWith('s'),exit=location.hash.endsWith('/write')?'#learn/write/'+key.split(':')[0]:mock?'#learn/city/'+key.split(':')[0]:'#learn/route/3';
  const title=label(key),clock='<span class="cp-clock" role="timer"></span>';
  const ask=p=>atext(fullPart(p)+'　'+p.ask,'fg-ask');
  const figs=[...new Set(q.parts.map((v,i)=>window.examSketch?.(key,i+1)).filter(Boolean))];
  const drawing=figs.length?more('需要时查看示意图',figs.map(s=>`<figure class="fg-sketch">${s}</figure>`).join('')+'<p class="fg-note">图中只画一种位置，作答以题设为准。</p>'):'';
  const stem=atext(q.given)+q.parts.map(ask).join('')+drawing;
- const answer=(p,i)=>`<div class="fg-final fg-limit"><b>结论</b>${math(p.answer)}</div>
-  ${more('这问怎样写完整？',roadmap(key,i+1)+written(key,i+1)+hint(p.check))}
-  ${checks([...(hinges[key+'.'+(i+1)]?.check||[p.check,'写出了使用公式或定理的条件。']),'写清推导，结论完整，回答了本问。'])}`;
- const bar=()=>topbar(exit,mock?'深圳模拟':'留题检验',clock);
+ const answer=(p,i)=>env.writing.solution(key,i+1,'solo',selected[i]||0);
+ const selected={};
+ const bar=()=>topbar(exit,exit.startsWith('#learn/write')?'大题盲练':mock?'深圳模拟':'留题检验',clock);
  function view(t,body){
   screen(t,plainSection(0,body),mock?'city':'paper');
   const show=()=>{const el=$('.cp-clock');if(el)el.textContent='总用时 '+elapsed(Date.now()-start)};
   if($('.cp-clock')){show();tick=setInterval(show,500)}
  }
  const start=Date.now();let marked,reviewed,miss=[];
- view('整题盲练',`${bar()}<h1>${title}</h1><p class="fg-note">先在纸上写完所有小问。计时已开始，含读题和订正。</p>
+ view('整题盲练',`${bar()}<h1>${title} ${env.writing.maxLabel(key)}</h1><p class="fg-note">计时已开始。先在纸上写完所有小问，再点下方核对。</p>
  ${stem}${button('cp-submit','写完了，逐问核对','fg-go fg-block')}
  <small class="fg-fine">题意按原卷重述。离开即清空。</small>`);
  $('.cp-submit').onclick=()=>{marked=Date.now();mark(0)};
  function mark(i){
   const p=q.parts[i],last=i===q.parts.length-1;
-  view('逐问核对',`${bar()}<h2>对照第 ${i+1} 问　·　共 ${q.parts.length} 问</h2>${ask(p)}
+  view('逐问核对',`${bar()}<h2>核对 ${fullPart(p)}　·　${i+1} / ${q.parts.length}</h2>${ask(p)}
   ${more('回看题目',stem)}
   <p class="fg-note">只勾在看答案前已独立写对的内容。解法不同也可以，需有同等充分的理由。</p>
   ${answer(p,i)}
   ${button('cp-reviewed',last?'核对完了':'下一问 '+arrow,'fg-go fg-block')}`);
   $('.cp-reviewed').onclick=()=>{
+   selected[i]=+$('.wr-answer').dataset.picked;
    const missing=all('.cp-checks input:not(:checked)').length;
    if(missing)miss.push(i);
    if(!last)return mark(i+1);
    reviewed=Date.now();
    if(!miss.length)return report(false);
    view('只重写漏掉的部分',`${bar()}<h1>只重写漏掉的部分</h1><p class="fg-note">答案已经收起。看自己纸上的断点，从那里补到结论。</p>${atext(q.given)}
-   ${q.parts.map((x,j)=>miss.includes(j)?ask(x):more('查看第 '+(j+1)+' 问的题目',ask(x))).join('')}${drawing}
+   ${q.parts.map((x,j)=>miss.includes(j)?ask(x):more('查看 '+fullPart(x)+' 的题目',ask(x))).join('')}${drawing}
    ${button('cp-corrected','写好了，复核','fg-go fg-block')}${button('cp-skipredo','这次先不重写','fg-minor fg-block')}`);
    $('.cp-skipredo').onclick=()=>report(false);
    $('.cp-corrected').onclick=()=>{
@@ -333,11 +333,13 @@ function solo(key){
   const end=Date.now(),ok=q.parts.length-miss.length;
   const needs=redone?miss.filter((z,j)=>all('.cp-checks')[j].querySelector('input:not(:checked)')):miss;
   const fmt=(k,v)=>`<p class="cp-minilinks"><span>${k}</span><b>${elapsed(v)}</b></p>`;
-  view('本次自查',`${topbar(exit,mock?'深圳模拟':'留题检验')}<h1>${title}</h1>
+  view('本次自查',`${topbar(exit,exit.startsWith('#learn/write')?'大题盲练':mock?'深圳模拟':'留题检验')}<h1>${title}</h1>
   <div class="fg-stats"><h2>共用 ${elapsed(end-start)}</h2>${fmt('独立作答',marked-start)}${fmt('核对推导',reviewed-marked)}
   ${miss.length?fmt(redone?'重写和复核':'回顾题目',end-reviewed):''}</div>
   <p>首次自查写全 ${ok} / ${q.parts.length} 问。${needs.length?'下次优先练下面的分问。':redone?'漏掉的步骤已补写。隔两天换题独立做。':'隔两天换一道没见过的题。'}</p>
-  ${needs.map(i=>refButton(key+'.'+(i+1),'再看第 '+(i+1)+' 问的推导')).join('')}
+  ${needs.map(i=>refButton(key+'.'+(i+1),'再看 '+fullPart(q.parts[i])+' 的推导')).join('')}
+  ${env.writing.teacher(key)}
+  ${env.writing.paired(key)}
   ${go(exit,'换一道题',true)}
   <small class="fg-fine">按你勾选的步骤汇总，未自动批改纸上答案。退出即清空。</small>`)
  }
@@ -354,5 +356,5 @@ function render(id,a,b){
  if((id==='later'||id==='retry')&&!lessons[i])return deck(id);
  return practice(i,id)
 }
-return {cancel,roadmap,written,audit,lesson,mapTabs,routes,render};
+return {cancel,roadmap,written,audit,checks,lesson,mapTabs,routes,render};
 };

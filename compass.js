@@ -61,7 +61,7 @@ window.buildCompass=()=>{
  return {chapters,byID,rows,links,forms,unique,rank,label,ordered,best,size,unit,part,item}
 };
 window.makeCompass=env=>{
- const {$,all,h,math,icon,topbar,head,coach,fit,numbered}=env;
+ const {$,all,h,math,icon,topbar,head,coach,fit,numbered,writing}=env;
  const {chapters,byID,rows,links,forms,unique,rank,label,ordered,best,size,unit,part,item}=window.buildCompass();
  const arrow=icon('arrow'),pad=i=>String(i).padStart(2,'0');
  const prose=s=>math(s).replace(/<\/span>([。，；、：！？])/g,'</span>\u2060$1');
@@ -82,14 +82,14 @@ window.makeCompass=env=>{
  const filters=()=>`<div class="cm-filters" aria-label="按真题题型选考法">${['全部','解答','单选','多选','填空'].map((v,j)=>`<button type="button" data-form="${j}" aria-pressed="${j===0}">${j?v+'题':v}</button>`).join('')}</div>
  <small class="cm-tally" aria-live="polite"></small>`;
  const strip=(title,cs)=>cs.length?`<details class="cm-more"><summary>${title}</summary>${cs.map(row).join('')}</details>`:'';
- const row=c=>`<a href="${item(c)}" class="cm-kind"><div>${c.num?`<span class="cm-no">${pad(c.num)}</span>`:''}<b>${h(c.name)}</b></div><small class="cm-label t${rank(c)}">${label(c)}</small>${arrow}</a>`;
+ const row=c=>`<a href="${item(c)}" class="cm-kind"><div>${c.num?`<span class="cm-no">${pad(c.num)}</span>`:''}<b>${h(c.name)}<em class="wr-count">${writing.methods(c).length} 种写法</em></b></div><small class="cm-label t${rank(c)}">${label(c)}</small>${arrow}</a>`;
  const jump=ch=>`<a href="${unit(ch)}" class="cm-branch" style="--cm:${ch.color}"><div>${glyph(ch.i)}<strong>${ch.title}</strong><em>${ch.mods.length} 个专题 · ${ch.cards.length} 种考法</em>${arrow}</div><span>${ch.subtitle}</span></a>`;
  const subjects=chapters.flatMap(g=>g.cards);
  function search(){
   const el=$('.cm-search input'),out=$('.cm-results');
   const norm=x=>String(x).toLowerCase().replace(/[\s\\$·：，。、\(\)（）]/g,'').replace(/图象/g,'图像').replace(/三角形的解/g,'解三角形').replace(/座标/g,'坐标');
   const coordinateIds=new Set('gvang gvperp gvbase gvcen gvtri gsnormal gsparam gsskew gslineangle gsdihedral gsdis gspointline gsfold gsobtuse gscross tcoord gkFixedBase'.split(' '));
-  const idx=subjects.map(c=>[c,norm(c.name+c.key+c.method.title),norm([c.ch.title,c.m.title,c.key,c.name,c.method.title,c.method.idea,c.method.formula,c.worked?.q||c.old.q,c.old?.cue||'',coordinateIds.has(c.id)?'坐标法 建系 建立坐标系':'',...c.refs.map(r=>r.paper.short+r.row[0]+'题'+r.row[1])].join(''))]);
+  const idx=subjects.map(c=>[c,norm(c.name+c.key+c.method.title),norm([c.ch.title,c.m.title,c.key,c.name,c.method.title,c.method.idea,c.method.formula,c.worked?.q||c.old.q,c.old?.cue||'',...writing.methods(c).map(x=>x.name+' '+x.when),...writing.conditions(c).map(x=>x.name+' '+x.condition),coordinateIds.has(c.id)?'坐标法 建系 建立坐标系':'',...c.refs.map(r=>r.paper.short+r.row[0]+'题'+r.row[1])].join(''))]);
   el.oninput=()=>{
    const query=el.value.trim(),parts=query.split(/\s+/).map(norm).filter(Boolean);out.hidden=!parts.length;$('.cm-main').hidden=!!parts.length;
    if(!parts.length){out.innerHTML='';return}
@@ -97,15 +97,20 @@ window.makeCompass=env=>{
    const groups=unique(matches.map(([c])=>c.m));
    const direct=chapters.filter(ch=>parts.every(t=>norm(ch.title).includes(t)));
    const branch=chapters.flatMap(ch=>ch.mods).find(m=>norm(m.title)===parts.join(''));
-   out.innerHTML=`<div class="cm-summary"><b>${matches.length} 种相关考法</b><button class="cm-clear">清空</button></div>${branch?route(part(branch),branch.title+' · '+branch.cards.length+' 种考法','cm-fast'):''}${direct.map(ch=>route(unit(ch),ch.title+' · '+ch.mods.length+' 个专题','cm-fast')).join('')}${!matches.length?'<p>换个短词试试，如“角平分线”“对称轴”或“坐标”。</p>':groups.map(m=>`<h2>${route(part(m),m.title)}</h2>${matches.filter(([c])=>c.m===m).map(([c])=>row(c)).join('')}`).join('')}`;
+   const attached=subjects.flatMap(c=>writing.conditions(c).map((x,j)=>({c,x,j}))).filter(({x})=>parts.every(t=>norm(x.condition+x.name).includes(t)));
+   const addon=unique(attached.map(({x})=>x.condition)).slice(0,6).map(condition=>{
+    const {c,j}=attached.find(z=>z.x.condition===condition);
+    return route(item(c)+'/turn'+(j+1),h(condition),'cm-fast')
+   }).join('');
+   out.innerHTML=`<div class="cm-summary"><b>${matches.length} 种相关考法</b><button class="cm-clear">清空</button></div>${addon}${branch?route(part(branch),branch.title+' · '+branch.cards.length+' 种考法','cm-fast'):''}${direct.map(ch=>route(unit(ch),ch.title+' · '+ch.mods.length+' 个专题','cm-fast')).join('')}${!matches.length?'<p>换个短词试试，如“角平分线”“对称轴”或“坐标”。</p>':groups.map(m=>`<h2>${route(part(m),m.title)}</h2>${matches.filter(([c])=>c.m===m).map(([c])=>row(c)).join('')}`).join('')}`;
    $('.cm-clear').onclick=()=>{el.value='';el.oninput();el.focus()}
   };
  }
  function home(){
-  panel('高中数学思维导图',`<div class="cm-hero"><div><h1>高中数学思维导图</h1><p>从 8 个板块、29 个专题中找题，点开看解法。</p></div>
+  panel('高中数学思维导图',`<div class="cm-hero"><div><h1>高中数学思维导图</h1><p>8 个板块，29 个专题。选题后先动笔。</p></div>
   <label class="cm-search"><svg viewBox="0 0 24 24" class="fg-icon"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type="search" placeholder="搜考法，如三角函数、坐标法" aria-label="搜索题型和解法" autocomplete="off"></label></div>
   <div class="cm-results" hidden></div><div class="cm-main">
-   <div class="cm-mode">${coach.mapTabs('')}${route('#learn/scan','先测 6 题','cm-test')}</div>
+   <div class="cm-mode">${coach.mapTabs('')}<div class="wr-jumps">${route('#learn/scan','先测 6 题','cm-test')}${route('#learn/write','大题盲练','cm-test wr-primary')}</div></div>
    <div class="cm-hub"><strong>深圳高考数学</strong></div>
    <div class="cm-network">${chapters.map(c=>jump(c)).join('')}</div>
    <div class="cm-quick">${route('#learn/mind/e','按卷面题型') }${route('#learn/mind/c','课标与建模')}${route('#learn/mind/k/8','旧卷专题')}${route('#learn/mind/p','试卷索引')}</div>
@@ -163,6 +168,7 @@ window.makeCompass=env=>{
   ${m.ch.i===3&&m.i===5?'<p class="cm-sub">正弦定理、余弦定理之外，还要会处理面积、分点、测量和最值。</p>':''}
   <a href="#learn/checkset/${ch.i}/${m.i}" class="cm-fast"><span>每组先试一题 · 共 ${m.groups.length} 题</span>${arrow}</a>
   ${m.ch.i===3&&m.i===3?route('#learn/wave','拖动图像，看变换顺序','cm-next'):''}
+  ${writing.launch(m.cards,rows,ch.i===3&&m.i===5?'n24:15':null)}
   ${filters()}<div class="cm-list"></div>${shortcuts(ch)}
   <details class="cm-more"><summary>标签和排序怎么看？</summary><p>近四年指 2023–2026 年广东适用高考卷。每组先列近年真题用过的方法，再列其他练习。深圳调研指本站收齐的五份市级模拟卷。标签按题库关联标注，不预测下一次考试。</p></details>`,ch);
   bind(m,cs=>{
@@ -171,8 +177,8 @@ window.makeCompass=env=>{
     if(!shown.length)return '';
     return `<section class="cm-group"><h2><i>${i+1}</i>${h(g.title)}</h2>
      ${mm(g.idea,'cm-idea')}
-     <details class="cm-formula"><summary>这组共用什么关系？</summary>${mm(g.formula)}
-     ${ch.i===3&&shown.length>1?`<div class="cm-compare">${shown.map(c=>`<a href="${item(c)}${location.hash.match(/\/f[1-4]$/)?.[0]||''}"><b>${pad(c.num)}　${h(c.name)}</b>${mm(c.worked.action)}</a>`).join('')}</div>`:''}</details>
+     <details class="cm-formula"><summary>共用公式与选法分图</summary>${mm(g.formula)}
+     <div class="wr-fork">${shown.map(c=>writing.map(c,item(c)+(location.hash.match(/\/f[1-4]$/)?.[0]||''))).join('')}</div></details>
      <div class="cm-lines">${shown.map(row).join('')}</div></section>`
    }).join('')
   })
@@ -180,7 +186,7 @@ window.makeCompass=env=>{
 
  function card(c){
   const {ch,m,method:g,worked:v,old:o}=c;
-  const type=Number(location.hash.match(/\/f([1-4])$/)?.[1])||0;
+  const type=Number(location.hash.match(/\/f([1-4])(?:\/|$)/)?.[1])||0;
   const sourceLink=r=>`<a class="cm-source" href="${r.url}"><div><small>${h(r.paper.short)}　·　${r.type}题　${h(r.row[0])}　·　${r.full?'逐步详解':r.actual?'关键步骤':'试卷索引'}</small><b>${h(r.row[1])}</b></div>${arrow}</a>`;
   const refs=rows([c]),real=refs.filter(r=>r.actual&&(!type||r.type===forms[type-1])),mock=refs.filter(r=>!r.actual);
   const others=ordered(g.cards.filter(x=>x!==c));
@@ -190,26 +196,25 @@ window.makeCompass=env=>{
    ${mock.length?`<details class="cm-more"><summary>深圳调研与校卷 · ${mock.length} 条</summary>${mock.map(sourceLink).join('')}</details>`:''}
    ${!real.length&&!mock.length?'<p class="fg-note">本站补充练习，未计入真题统计。</p>':''}</div>`;
   const isWave=m.title==='三角函数的图像与性质';
-  const q=v?v.q:o.q,steps=v?v.lines:o.methods[0].steps,sol=v?v.answer:o.a,trouble=v?v.trap:o.methods[0].pitfall;
+  const q=v?v.q:o.q;
   const fig=window.compassPic(c.id);
-  const idea=v?v.idea:o.cue;
   panel(c.name,`${topbar(part(m)+(type?'/f'+type:''),m.title,'<a href="'+unit(ch)+'">本章总图</a>')}
    <div class="cm-tag">${v?'三角图解 '+pad(c.num)+'　·　':''}${h(g.title)}</div>
    <h1>${h(c.name)}</h1>
    <div class="cm-problem"><b>例题　·　先在纸上试一遍</b>${mm(q)}</div>
-   <details class="cm-hint"><summary>卡住了，只看第一步</summary>${mm(idea)}${mm(v?v.eq:g.formula,'cm-key')}${mm(v?v.action:g.idea)}</details>
-   <button class="fg-go fg-block cm-open">写完了，看完整步骤 ${icon('down')}</button>
+   <details class="cm-hint"><summary>卡住了，第一行怎么写？</summary>${writing.first(c)}</details>
+   <button class="fg-go fg-block cm-open">写完了，对照 ${writing.methods(c).length} 种写法 ${icon('down')}</button>
    <div class="cm-solution" hidden>
-    ${fig?`<figure>${fig}</figure>`:''}
-    <h2>${v?'参考答卷':h(o.methods[0].title)}</h2>
-    ${numbered(steps)}${mm(sol,'fg-final')}<aside>${mm('别漏这一步　'+trouble)}</aside>
+    <h2>选一种写法核对</h2>
+    ${writing.card(c)}
+    ${fig?`<figure>${fig}<figcaption>首选写法示意图</figcaption></figure>`:''}
     <details class="cm-more"><summary>同一组题，怎么认？</summary>${mm(g.idea)}${mm(g.formula,'cm-key')}</details>
-    ${!v&&o.check?`<details class="cm-more"><summary>怎么验算？</summary>${mm(o.check)}</details>`:''}
-    ${!v&&o.methods.length>1?o.methods.slice(1).map(a=>`<details class="cm-more"><summary>另一种解法 · ${h(a.title)}</summary>${numbered(a.steps)}${mm(a.pitfall)}</details>`).join(''):''}
+    ${writing.launch([c],rows)}
     ${practiceLink(c)}
     <button type="button" class="fg-minor fg-block cm-close">合上答案，自己再写一次</button>
    </div>
    ${isWave?route('#learn/wave','拖动图像，看参数怎么变','cp-ref'):''}
+   ${writing.more(c)}
    ${src}${strip('同组还有哪些问法？',others)}
    <div class="cm-chips">${chips(part(m),'本专题 '+m.cards.length+' 种考法')}${chips(unit(ch),ch.title)}</div>
    <small class="fg-fine">例题与高考真题分列。题目可能只共用一个步骤，做真题时请以原题条件为准。</small>`,ch);
@@ -218,7 +223,17 @@ window.makeCompass=env=>{
    fit();
    (open?$('.cm-solution'):$('.cm-problem')).scrollIntoView({block:'start'})
   };
-  $('.cm-open').onclick=()=>reveal(true);$('.cm-close').onclick=()=>reveal(false)
+  $('.cm-open').onclick=()=>reveal(true);$('.cm-close').onclick=()=>reveal(false);
+  const turn=Number(location.hash.match(/\/turn([1-9])$/)?.[1]);
+  if(turn){
+   const more=all('.wr-tail')[turn-1];
+   if(more){more.open=true;fit();more.scrollIntoView({block:'start'})}
+  }
+  const pick=Number(location.hash.match(/\/method([1-3])$/)?.[1]);
+  if(pick){
+   const btn=all('.wr-buttons [data-pick]')[pick-1];
+   if(btn){btn.click();reveal(true)}
+  }
  }
 
  const transfer=window.SZ.compass.transfer||{};
@@ -270,7 +285,7 @@ window.makeCompass=env=>{
    const done=$('.cm-done'),stuck=$('.cm-stuck'),target=$('.cm-show');
    stuck.onclick=()=>{
     hint=true;stuck.hidden=true;
-    $('.cm-problem').insertAdjacentHTML('afterend',mm(variant?v.same:v?v.idea:o.cue,'cm-key'));
+    $('.cm-problem').insertAdjacentHTML('afterend',variant?mm(v.same,'cm-key'):writing.first(c));
     done.textContent='继续写，再看完整步骤';fit()
    };
    done.onclick=()=>{
@@ -278,7 +293,7 @@ window.makeCompass=env=>{
     target.innerHTML=`<div class="cm-solution">
      <h2>${variant?'换了什么条件？':h(c.name)}</h2>
      ${variant?mm(v.same,'cm-key'):''}${fig?`<figure>${fig}</figure>`:''}
-     ${numbered(lines)}${mm(answer,'fg-final')}<aside>${mm('自查　'+expected)}</aside>
+     ${variant?`${numbered(lines)}${mm(answer,'fg-final')}<aside>${mm('自查　'+expected)}</aside>`:writing.card(c)}
      <p class="fg-note">${hint?'这一题用过提示。合上解答，先自己重写一遍。':'结论、关键推导和条件都写对了，才算独立写全。'}</p>
      ${!hint?`<button class="fg-go fg-block cm-pass">独立写全，${forward}</button>`:''}
      <button class="${hint?'fg-go':'fg-minor'} fg-block cm-repair">${alt?(hint?'再试一道同组题':'有遗漏，换一道再试'):(hint?'已补写，':'这题还需练，')+forward}</button>
@@ -293,8 +308,26 @@ window.makeCompass=env=>{
  }
 
  function related(key,n){
-  const list=(links.get(key+'.'+n)||[]).map(k=>byID.get(k)).filter(Boolean);
-  return strip('这一步属于哪些考法？',list)
+  const code=key+'.'+n,list=(links.get(code)||[]).map(k=>byID.get(k)).filter(Boolean);
+  const data=window.SZ.writing.paths[code];
+  if(!data)return strip('这一步属于哪些考法？',list);
+  const [how,paths]=data;
+  const ids=paths.map(t=>t.split('/')[0]);
+  const seen=new Set();
+  const selected=paths.map((go,i)=>{
+   const [id,idx]=go.split('/'),c=byID.get(id),turn=idx.startsWith('turn');
+   const tag=turn?writing.conditions(c)[+idx.slice(4)-1]:writing.methods(c)[+idx.slice(6)-1];
+   if(turn&&seen.has(tag.name))return '';
+   seen.add(tag.name);
+   return `<div class="wr-chain"><small>${i?'配合用':'先看'}　${h(c.ch.title)} › <a href="${part(c.m)}">${h(c.m.title)}</a></small>
+    <div>${h(c.method.title)}</div>
+    ${route(item(c)+'/'+idx,mm(turn?tag.condition:c.name)+mm(tag.name,'wr-choice'),'wr-branch')}</div>`
+  }).join('');
+  return `<details class="cm-more wr-locate"><summary>这道题在导图哪里？</summary>
+   ${mm(how)}
+   ${selected}
+   ${strip('原题还关联这些考法',list.filter(x=>!ids.includes(x.id)))}
+   <small class="fg-fine">这是试做时用到的一条路。点开可看相应例题，有些卡只用到一个步骤。</small></details>`
  }
  function wave(){
   panel('正弦函数图像',`${topbar('#learn/module/3/3','三角函数的图像与性质','<a href="#learn/unit/3">三角总图</a>')}

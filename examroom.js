@@ -115,14 +115,13 @@ return (yr,mode)=>{
  function review(k){
   const r=responses.get(k),q=worked[k],wasDone=done(k),st=state(k);
   const list=q.parts.map((v,j)=>{
-   const checks=window.SZ.coach.hinges[k+'.'+(j+1)]?.check||[v.check];
-   const proof=coach.written(k,j+1);
+   const proof=q.parts.length===1?coach.written(k,j+1):'';
    return `<section class="fg-part">
     ${q.parts.length>1?$m(fullPart(v)+'　'+v.ask,'fg-ask'):''}
     ${$m('结论　'+v.answer,'fg-final')}
     ${q.parts.length===1?explainShort(k,r.value):''}
-    ${fold('看逐行推导',proof+$m(v.check,'fg-note'))}
-    ${q.parts.length>1?`<div class="ex-criteria">${checks.map(t=>$m('· '+t)).join('')}</div>`:''}
+    ${q.parts.length>1?fold('两种写法与逐行推导',env.writing.solution(k,j+1,'room')):fold('看逐行推导',proof+$m(v.check,'fg-note'))}
+
     ${!q.options&&wasDone?`<div class="ex-judge" data-part="${j}">${[true,false].map(b=>`<button data-good="${b}" aria-pressed="${r.review[j]===b}">${b?'原来已写全':'还需重做'}</button>`).join('')}</div>`:''}
    </section>`
   }).join('');

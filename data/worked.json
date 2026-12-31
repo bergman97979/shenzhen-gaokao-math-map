@@ -1081,7 +1081,7 @@
     "signal": "沿用第⑴问中不依赖 $C$ 的角度关系。齐次边长比可用正弦定理全换成角。",
     "first": "由第⑴问的推导，$A=\\frac\\pi2-2B,\\ C=\\frac\\pi2+B$，其中 $0<B<\\frac\\pi4$。",
     "lines": [
-     "由第⑴问的推导，$A=\\frac\\pi2-2B,\\ C=\\frac\\pi2+B$，其中 $0<B<\\frac\\pi4$。",
+     "第⑴问中 $A+2B=\\pi/2$ 只用到了题干条件。因此 $A=\\frac\\pi2-2B,\\ C=\\frac\\pi2+B$，其中 $0<B<\\frac\\pi4$。",
      "所以 $\\sin A=\\cos2B$，$\\sin C=\\cos B$。令 $t=\\cos^2 B$，则 $\\frac12<t<1$。",
      "由正弦定理，$\\dfrac{a^2+b^2}{c^2}=\\dfrac{\\sin^2 A+\\sin^2 B}{\\sin^2 C}$。",
      "代入得 $\\dfrac{(2t-1)^2+1-t}{t}=4t+\\dfrac2t-5$。",
@@ -1199,12 +1199,12 @@
     "signal": "已知夹角，接着用斜率求 $m^2$。面积需要的是两边长度之积，直接算 $uv$。",
     "first": "沿用上问，$\\overrightarrow{AP}=(u,mu)$，$\\overrightarrow{AQ}=(v,-mv)$，记 $\\theta=\\angle PAQ$。",
     "lines": [
-     "沿用上问，$\\overrightarrow{AP}=(u,mu)$，$\\overrightarrow{AQ}=(v,-mv)$，记 $\\theta=\\angle PAQ$。",
+     "设 $AP,AQ$ 的斜率为 $m,-m$，$\\overrightarrow{AP}=(u,mu)$，$\\overrightarrow{AQ}=(v,-mv)$，其中 $uv\\ne0$。记 $\\theta=\\angle PAQ$。",
      "由向量数量积得 $\\cos\\theta=\\dfrac{uv(1-m^2)}{|uv|(1+m^2)}$。",
      "因 $\\tan\\theta$ 为正且有限，故 $\\theta$ 是锐角，$m^2\\ne1$。由 $\\sin\\theta=\\sqrt{1-\\cos^2\\theta}$ 得 $\\sin\\theta=\\dfrac{2|m|}{1+m^2}$。",
      "所以 $\\dfrac{2|m|}{|1-m^2|}=2\\sqrt2$。平方整理得 $2m^4-5m^2+2=0$。",
-     "即 $(2m^2-1)(m^2-2)=0$。由上问 $1-2m^2\\ne0$，故 $m^2=2$。",
-     "又 $uv=\\dfrac{16(1-m^2)}{(1-2m^2)^2}=-\\dfrac{16}9$，故 $uv(1-m^2)>0$，符合锐角条件。",
+     "即 $(2m^2-1)(m^2-2)=0$。将 $P(2+u,1+mu)$ 代入 $x^2-2y^2=2$，约去 $u\\ne0$ 得 $(1-2m^2)u=4(m-1)$。若 $m^2=1/2$，左边为零而右边非零，故只能取 $m^2=2$。",
+     "同理代入 $Q(2+v,1-mv)$ 得 $(1-2m^2)v=4(-m-1)$。两式相乘得 $uv=\\dfrac{16(1-m^2)}{(1-2m^2)^2}=-\\dfrac{16}9$，故 $uv(1-m^2)>0$，符合锐角条件。",
      "由 $|AP|\\cdot|AQ|=|uv|(1+m^2)$ 得 $S_{\\triangle PAQ}=\\dfrac12|AP|\\cdot|AQ|\\sin\\theta=|muv|=\\dfrac{16\\sqrt2}9$。"
     ],
     "answer": "$S_{\\triangle PAQ}=\\dfrac{16\\sqrt2}9$。",
@@ -1676,7 +1676,7 @@
     "first": "由正弦定理，$\\frac{AC}{\\sin B}=\\frac{5}{\\sin C}$。",
     "lines": [
      "由正弦定理，$AC=\\frac{5\\sin B}{\\sin C}$。",
-     "由第（1）问，$\\sin B=\\sin(A+C)=\\frac{\\sqrt2}{2}(\\sin A+\\cos A)=\\frac2{\\sqrt5}$。",
+     "由第（1）问得 $C=\\pi/4,\\ \\sin A=3/\\sqrt{10},\\ \\cos A=1/\\sqrt{10}$，故 $\\sin B=\\sin(A+C)=\\frac{\\sqrt2}{2}(\\sin A+\\cos A)=\\frac2{\\sqrt5}$。",
      "代入得 $AC=\\frac{5\\cdot 2/\\sqrt5}{\\sqrt2/2}=2\\sqrt{10}$。",
      "设所求高为 $h$，则 $h=AC\\sin A=2\\sqrt{10}\\cdot\\frac3{\\sqrt{10}}=6$。"
     ],
@@ -1709,7 +1709,7 @@
     "signal": "在棱上找同一个起点，向两个半平面各作一条垂直于棱的射线。这样能直接算钝角，保留余弦的负号。",
     "first": "取 $A_2C_2$ 的中点 $O(1,1,2)$，设 $P(2,0,2+t)$，$-2\\le t\\le2$。",
     "lines": [
-     "沿用第（1）问的坐标系。取 $A_2C_2$ 的中点 $O(1,1,2)$，设 $P(2,0,2+t)$，$-2\\le t\\le2$，则 $B_2P=|t|$。",
+     "以 $A$ 为原点，依次沿 $AB,AD,AA_1$ 建轴，得 $A_2(0,0,1),\\ B_2(2,0,2)$，$C_2(2,2,3),\\ D_2(0,2,2)$。取 $A_2C_2$ 的中点 $O(1,1,2)$，设 $P(2,0,2+t)$，$-2\\le t\\le2$，则 $B_2P=|t|$。",
      "棱 $A_2C_2$ 的方向向量可取 $\\boldsymbol e=(1,1,1)$。记 $\\boldsymbol u=\\overrightarrow{OD_2}=(-1,1,0)$，则 $\\boldsymbol u\\cdot\\boldsymbol e=0$。",
      "由 $\\overrightarrow{OP}=(1,-1,t)$，得 $\\overrightarrow{OP}\\cdot\\boldsymbol e=t$。令 $\\boldsymbol v=\\overrightarrow{OP}-\\frac t3\\boldsymbol e$，则 $\\boldsymbol v\\cdot\\boldsymbol e=0$。",
      "从 $O$ 出发沿 $\\boldsymbol v$ 到达的点，是将 $P$ 平行于棱平移得到的点，仍在 $P$ 所在的半平面内。故 $\\boldsymbol u$ 与 $\\boldsymbol v$ 的夹角就是给定二面角的平面角。",
@@ -2290,7 +2290,7 @@
      "直线 $AP$ 的方程为 $x+2y-6=0$，且 $|AP|=\\sqrt{3^2+(\\frac32)^2}=\\frac{3\\sqrt5}{2}$。",
      "设 $B(x,y)$，由点到直线距离公式，$9=\\frac12\\cdot\\frac{3\\sqrt5}{2}\\cdot\\frac{|x+2y-6|}{\\sqrt5}$。",
      "于是 $|x+2y-6|=12$，所以 $x+2y=18$ 或 $x+2y=-6$。",
-     "由椭圆方程，$|x|\\le\\sqrt{12}$ 且 $|y|\\le3$。因此 $x+2y\\le\\sqrt{12}+6<18$，第一种情况舍去。",
+     "由第（1）问，$b=3,\\ b^2/a^2=1-e^2=3/4$，故 $a^2=12$。由椭圆方程，$|x|\\le\\sqrt{12}$ 且 $|y|\\le3$。因此 $x+2y\\le\\sqrt{12}+6<18$，第一种情况舍去。",
      "将 $y=-3-\\frac x2$ 代入 $\\frac{x^2}{12}+\\frac{y^2}{9}=1$，得 $3x^2+(x+6)^2=36$，即 $4x(x+3)=0$。",
      "当 $x=0$ 时，$B(0,-3)$，直线 $BP$ 的斜率为 $\\frac{3/2+3}{3}=\\frac32$，方程为 $y=\\frac32x-3$。",
      "当 $x=-3$ 时，$B(-3,-\\frac32)$，直线 $BP$ 的斜率为 $\\frac36=\\frac12$，方程为 $y=\\frac12x$。",
@@ -2896,7 +2896,7 @@
     "signal": "球心坐标已经确定。两条直线即使不相交，也可以直接比较它们的方向向量。",
     "first": "沿用上一问的坐标，取 $\\overrightarrow{AC}=(\\sqrt2,2,0)$ 和 $\\overrightarrow{PO}=(0,1,-\\sqrt2)$。",
     "lines": [
-     "沿用上一问的坐标，取 $\\overrightarrow{AC}=(\\sqrt2,2,0)$ 和 $\\overrightarrow{PO}=(0,1,-\\sqrt2)$。",
+     "以 $A$ 为原点，沿两两垂直的 $AB,AD,AP$ 依次建轴。由上一问，$O$ 在 $AD$ 上且 $AO=1$，故 $O(0,1,0)$。又 $C(\\sqrt2,2,0),\\ P(0,0,\\sqrt2)$，得 $\\overrightarrow{AC}=(\\sqrt2,2,0)$ 和 $\\overrightarrow{PO}=(0,1,-\\sqrt2)$。",
      "两向量的数量积为 $2$，模长分别为 $\\sqrt6$ 和 $\\sqrt3$。",
      "记两直线所成角为 $\\theta$，则 $\\cos\\theta=\\frac{|2|}{\\sqrt6\\cdot\\sqrt3}=\\frac{\\sqrt2}{3}$。"
     ],
@@ -3381,7 +3381,7 @@
     "signal": "先用平行线 $BC_1$ 代替 $DE$ 求角。求距离时，从中点 $D$ 作垂线，垂足正好也是中点。",
     "first": "由第⑴问 $DE\\parallel BC_1$，故 $BC_1$ 与平面 $ACC_1A_1$ 所成角为 $45^\\circ$。",
     "lines": [
-     "由第⑴问 $DE\\parallel BC_1$，故 $BC_1$ 与平面 $ACC_1A_1$ 所成角为 $45^\\circ$。",
+     "由 $\\triangle ABC_1$ 中的中位线定理，$DE\\parallel BC_1$，故 $BC_1$ 与平面 $ACC_1A_1$ 所成角为 $45^\\circ$。",
      "由直棱柱性质知 $CC_1\\perp$ 平面 $ABC$，故 $BC\\perp CC_1$。又 $BC\\perp AC$，而 $AC,CC_1$ 相交于 $C$。",
      "所以 $BC\\perp$ 平面 $ACC_1A_1$，$BC_1$ 在该平面上的正投影为 $CC_1$。",
      "因此 $\\angle BC_1C=45^\\circ$。在直角三角形 $BCC_1$ 中，$BC=CC_1\\tan45^\\circ=2$，故 $AC=2$。",
@@ -3521,13 +3521,13 @@
     "signal": "恢复一般斜率。因为 $R$ 是 $P$ 关于原点的对称点，求 $QR$ 斜率只要知道 $P,Q$ 两点坐标的和。",
     "first": "重新设 $\\ell$ 为 $y=k(x+1)$，$k>0$。记 $P,Q$ 的坐标为 $(x_1,y_1),(x_2,y_2)$，则 $x_1>-1>x_2$。",
     "lines": [
-     "重新设 $\\ell$ 为 $y=k(x+1)$，$k>0$。记 $P,Q$ 的坐标为 $(x_1,y_1),(x_2,y_2)$，则 $x_1>-1>x_2$。",
-     "由上问联立所得的一般方程，$x_1+x_2=\\frac6{3+4k^2}-2=-\\frac{8k^2}{3+4k^2}<0$。",
-     "又 $y_1+y_2=k(x_1+x_2+2)$。由 $R(-x_1,-y_1)$，得",
-     "$k_{QR}=\\frac{y_1+y_2}{x_1+x_2}=k+\\frac{2k}{x_1+x_2}=-\\frac3{4k}$。",
+     "重新设 $\\ell$ 为 $y=k(x+1)$，$k>0$。记 $P,Q$ 的坐标为 $(x_1,y_1),(x_2,y_2)$，因 $F$ 在椭圆内，$Q$ 在第三象限且 $k>0$，故 $x_1>-1>x_2$。",
+     "令 $u=x+1$，将 $x=u-1,\\ y=ku$ 代入椭圆方程，得 $(3+4k^2)u^2-6u-9=0$。由根与系数的关系，$x_1+x_2=\\frac6{3+4k^2}-2=-\\frac{8k^2}{3+4k^2}<0$。",
+     "又 $y_1+y_2=k(x_1+x_2+2)$。由中心对称，$R(-x_1,-y_1)$。",
+     "故 $k_{QR}=\\frac{y_1+y_2}{x_1+x_2}=k+\\frac{2k}{x_1+x_2}=-\\frac3{4k}$。",
      "因 $x_1-x_2>0$ 且 $-x_1-x_2>0$，射线 $QP,QR$ 都朝向横坐标增大的方向。",
      "沿两条射线分别取方向向量 $(1,k)$ 与 $(1,-\\frac3{4k})$，其数量积为 $1-\\frac34=\\frac14>0$，故 $\\angle PQR$ 为锐角。",
-     "于是 $\\tan\\angle PQR=\\frac{k+3/(4k)}{1-3/4}=4k+\\frac3k$。",
+     "由正切的差角公式，$\\tan\\angle PQR=\\frac{k+3/(4k)}{1-3/4}=4k+\\frac3k$。",
      "由 $k>0$，得 $4k+\\frac3k\\ge2\\sqrt{4k\\cdot\\frac3k}=4\\sqrt3$。",
      "当且仅当 $4k=\\frac3k$，即 $k=\\frac{\\sqrt3}2$ 时取等。该直线通过椭圆内的 $F$，斜率为正，满足题意。"
     ],

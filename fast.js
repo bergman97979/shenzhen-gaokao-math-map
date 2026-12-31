@@ -10,7 +10,7 @@ const tint=['#1963bc','#6a4bab','#06796d','#a05125','#b03862','#246780'];
 const letters='ABCD',root='#learn',main=document.querySelector('#main');
 const $=sel=>main.querySelector(sel),all=sel=>[...main.querySelectorAll(sel)];
 const h=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const math=t=>t.split('$').map((x,i)=>i%2?katex.renderToString(x,{throwOnError:true,strict:'error',trust:false}):h(x)).join('');
+const math=t=>t.split('$').map((x,i)=>i%2?katex.renderToString(x,{throwOnError:true,strict:'error',trust:false}):h(x)).join('').replace(/<\/span>([。，、！？])/g,'</span>\u2060$1');
 const board={back:'M19 12H5m6 6-6-6 6-6',arrow:'M4 12h16m-6-6 6 6-6 6',down:'m6 9 6 6 6-6',up:'m5 12 7-7 7 7M12 5v14',plus:'M4 12h16M12 4v16',pen:'M4 20l1-5L17 3l4 4L9 19l-5 1M14 6l4 4',map:'M3 10h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 12.5h3V5.5h3M12 12v6.5h3',check:'m4 12 5 5L20 6',bulb:'M8 16c0-3-3-3-3-7a7 7 0 1 1 14 0c0 4-3 4-3 7zM10 20h4',paper:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4',book:'M12 6C8 3 5 4 2 5v15q6-3 10 0 5-3 10 0V5q-5-2-10 1v14'};
 const icon=key=>`<svg class="fg-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${board[key]}"/></svg>`;
 const sym=[
@@ -39,7 +39,7 @@ function head(title,body,wide=false,tab=''){
  const links=[['','全科导图'],['paper','历年真题'],['city','深圳模拟'],['mind','真题总图']];
  main.innerHTML=`<div class="fg-head"><a class="fg-logo" href="#learn">${icon('book')}深圳高考数学</a>
  <div class="fg-nav">${links.map(([id,t])=>`<a href="${root}${id?'/'+id:''}" ${tab===id?'aria-current="page"':''}>${t}</a>`).join('')}</div></div>
- ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a></footer>`;
+ ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a><a href="evidence.html">逐题实测</a></footer>`;
  window.scrollTo(0,0);
  resize=new ResizeObserver(fit);resize.observe(main);fit();
 }
@@ -132,7 +132,7 @@ function link(pid,no,tiny=false){
  const i=q.parts.findIndex(p=>p.no===String(no));
  return `<a class="fg-deep ${tiny?'fg-mini':''}" href="${qHref(key,i>=0?i+1:1)}">${tiny?'详解 ↗':'看题目与完整解答 →'}</a>`;
 }
-const proof=(v,key,n)=>`${coach.written(key,n)}<div class="fg-final fg-limit"><b>结论</b>${math(v.answer)}</div><aside class="fg-limit"><b>检查</b>${math(v.check)}</aside>${coach.audit(key,n)}`;
+const proof=(v,key,n)=>writing.solution(key,n,"exam")||`${coach.written(key,n)}<div class="fg-final fg-limit"><b>结论</b>${math(v.answer)}</div><aside class="fg-limit"><b>检查</b>${math(v.check)}</aside>${coach.audit(key,n)}`;
 function exam(key,n,full=false){
  const x=worked[key];if(!x)return paper();
  if(!x.parts[n-1])n=1;
@@ -149,17 +149,17 @@ function exam(key,n,full=false){
  const title=label(key)+' · '+kind+'题';
  const fullText=()=>x.parts.map((p,i)=>{
   const svg=window.examSketch?.(key,i+1)||'';
-  return `<section class="fg-part">${prompt(p)}${i&&svg===window.examSketch?.(key,i)?'':draw(svg)}<div class="fg-hint fg-limit">${math(p.signal)}</div>${coach.roadmap(key,i+1)}${proof(p,key,i+1)}</section>`;
+  return `<section class="fg-part">${prompt(p)}${i&&svg===window.examSketch?.(key,i)?'':draw(svg)}<div class="fg-hint fg-limit">${math(p.signal)}</div>${proof(p,key,i+1)}</section>`;
  }).join('');
  head(title,`<section class="fg-panel fg-qpanel">${topbar(url,mock?cityNames[id]:'20'+id.slice(1)+' 年真题',`<a class="fg-source" href="${h(papers.find(p=>p.id===id).url)}" target="_blank" rel="noopener">原卷 ↗</a>`)}
- <h1>${title}</h1>${big?`<a class="cp-ref cp-sololink" href="#learn/solo/${key.replace(':','/')}">整题盲练 ${icon('arrow')}</a>`:''}${partTabs}
+ <h1>${title}</h1>${big?`<a class="cp-ref cp-sololink" href="#learn/solo/${key.replace(':','/')}">整题盲练 ${writing.maxLabel(key)} ${icon('arrow')}</a>`:''}${partTabs}
  <p class="fg-limit fg-given">${math(x.given)}</p>
  ${full?fullText():`${n>1?`<details class="fg-prev" open><summary>前面各问（条件按各问要求使用）</summary>${x.parts.slice(0,n-1).map(prompt).join('')}</details>`:''}
  ${prompt(v)}${draw(sketch)}${carry}
  ${opts?`<div class="fg-opts">${opts}</div><div class="fg-choice"><button class="fg-go fg-grade">核对选项</button><span role="status"></span></div>`:''}
  ${focus.quickLink(key,n)}
- <div class="fg-reading"><div class="fg-hint" hidden><b>为什么这样做</b><p class="fg-limit">${math(v.signal)}</p><b>第一行</b><p class="fg-limit">${math(v.first)}</p></div>
- <div class="fg-proof" hidden><div class="cp-solution-flow" hidden>${coach.roadmap(key,n)}</div><h2>参考答卷</h2>${proof(v,key,n)}</div></div>
+ <div class="fg-reading"><div class="fg-hint" hidden><b>为什么这样做</b><p class="fg-limit">${math(v.signal)}</p><b>第一行</b><p class="fg-limit">${math(writing.start(key,n)||v.first)}</p></div>
+ <div class="fg-proof" hidden><h2>参考答卷</h2>${proof(v,key,n)}</div></div>
  <div class="fg-actions"><button class="fg-minor fg-clue">${icon('bulb')}看第一步</button><button class="fg-minor fg-step" hidden>下一步</button><button class="fg-go fg-open">看完整答卷 ${icon('down')}</button></div>
  <div class="fg-end" hidden>${window.SZ.coach.gaps[key]?`<a class="fg-item" href="#learn/extra/${key.replace(':','/')}">同类补强题 ${icon('arrow')}</a>`:''}<div class="fg-top"><button class="fg-hide">收起重做</button><a class="fg-go" href="${nxt}">${more?'下一问':nxt===url?'返回本卷':'下一题'} ${icon('arrow')}</a></div>
  ${compass.related(key,n)}${focus.after(key,n)}${!more?focus.extraLink(key):''}${related.length?'<h2>相关的起手方法</h2>'+related.map(m=>`<a class="fg-item" href="${methodURL(m.index)}">${m.cue} → ${m.action}${icon('arrow')}</a>`).join(''):''}</div>`}
@@ -183,23 +183,24 @@ function exam(key,n,full=false){
   shown=Math.min(k,lines.length);
   const done=shown===lines.length;
   show.hidden=false;
+  if(big)hint.hidden=done;
   lines.forEach((l,i)=>l.hidden=i>=shown);
-  for(const el of ['.fg-final','.fg-proof aside','.fg-end','.cp-solution-flow','.cp-checks']){
+  for(const el of ['.fg-final','.fg-proof aside','.fg-end','.wr-switch','.cp-checks','.wr-after']){
    const node=$(el);if(node)node.hidden=!done;
   }
   $('.fg-actions').hidden=done;
   fit();
-  const anchor=open||shown===1?hint:lines[shown-1];
+  const anchor=big&&done?show:open||shown===1?hint:lines[shown-1];
   if(anchor&&(anchor.getBoundingClientRect().top>innerHeight*.74||anchor.getBoundingClientRect().top<0))anchor.scrollIntoView({block:'start'});
  }
  clue.onclick=()=>{
   clue.hidden=true;hint.hidden=false;step.hidden=false;
   step.textContent='看答卷第一行';
-  if(v.lines[0]===v.first)step.textContent='继续推导';
+  if(v.lines[0]===(writing.start(key,n)||v.first))step.textContent='继续推导';
   fit();if(hint.getBoundingClientRect().top>innerHeight*.66)hint.scrollIntoView({block:'start'});
  };
  step.onclick=()=>{
-  if(!shown&&v.lines[0]===v.first)shown=1;
+  if(!shown&&v.lines[0]===(writing.start(key,n)||v.first))shown=1;
   hint.querySelectorAll('b,p').forEach((e,i)=>e.hidden=i>=2);
   reveal(shown+1);step.textContent='再看一步';
  };
@@ -293,6 +294,7 @@ function test(chapter,batch=0){
 }
 const common={main,$,all,h,math,icon,mark,tint,lessons,groups,worked,papers,head,fit,numbered,methodURL,topbar,root,qHref,listRef,fullPart,type,label,number,home,answerBox};
 const coach=window.makeCoach(common);
+const writing=common.writing=window.makeWriting({...common,coach});
 const focus=window.makeFocus({...common,coach});
 const compass=window.makeCompass({...common,coach});
 function home(){return compass.home()}
@@ -303,6 +305,8 @@ function route(id){
  if(focus.routes.includes(id))return focus.render(id,a,b,c);
  if(coach.routes.includes(id))return coach.render(id,a,b);
  switch(id){
+  case 'write':return writing.hub(a);
+  case 'marks':return writing.sheet(a);
   case 'city':return city(a);
   case 'test':return test(+a||0,+b-1);
   case 'exam':case 'full':return exam(a+':'+b,+c||1,id==='full');
@@ -315,5 +319,5 @@ function route(id){
 }
 main.addEventListener('toggle',()=>{if(main.classList.contains('guide'))fit()},true);
 document.fonts.addEventListener('loadingdone',()=>{if(main.classList.contains('guide')){all('.katex').forEach(e=>delete e.dataset.base);fit()}});
-return {route,stop,link,accept:id=>!id||id==='fastmap'||compass.routes.includes(id)||focus.routes.includes(id)||coach.routes.includes(id)||['city','test','sprint','how','topic','paper','exam','full'].includes(id)};
+return {route,stop,link,accept:id=>!id||id==='fastmap'||compass.routes.includes(id)||focus.routes.includes(id)||coach.routes.includes(id)||['write','marks','city','test','sprint','how','topic','paper','exam','full'].includes(id)};
 })();

@@ -492,6 +492,55 @@ assert len(set(c['q'] for c in compass['transfer'].values())) == len(tri)
 for cid,v in compass['transfer'].items():
     assert v['q'] != tri[cid]['q'] and all(v[x] for x in ('q','same','answer','trap')) and len(v['lines'])>=2 and all(v['lines']),cid
 print('全科分图',len(bulk),'解法组',sum(map(len,bulk.values())),'主图考法',len(listed),'三角例题',len(tri))
-s=json.dumps(dict(compass=compass,focus=focus,coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+writing=json.loads((data/'writing.json').read_text(encoding='utf8'))
+assert set(writing['choices'])==set(listed)-set(tri)
+for card in cards:
+    key=card['id']
+    if key in writing['choices']:
+        choices=writing['choices'][key]
+        assert len(choices)==len(card['methods']) and all(choices),key
+assert set(writing['trig'])==set(tri)
+for key,item in writing['trig'].items():
+    assert all(item[v] for v in ('main','use','start','checks','others')),key
+    for other in item['others']:
+        assert all(other[v] for v in ('alt','when','lines','guard'))and len(other['lines'])>=2,key
+expected={k+'.'+str(i+1) for k,x in {**worked,**coach['city']}.items() if len(x['parts'])>1 for i in range(len(x['parts']))}
+assert len(expected)==134 and set(writing['proofs'])==expected
+all_units={k+'.'+str(i+1) for k,q in {**worked,**coach['city']}.items() for i in range(len(q['parts']))}
+assert len(all_units)==224 and set(writing['paths'])==all_units
+for code,(cue,hrefs) in writing['paths'].items():
+    assert cue and hrefs
+    for href in hrefs:
+        tag,pick=href.split('/')
+        assert tag in listed
+        if pick.startswith('turn'):
+            assert 1<=int(pick[4:])<=len(writing['turns'][tag]),href
+        else:
+            assert pick.startswith('method')
+            available=len(writing['choices'][tag]) if tag not in tri else 1+len(writing['trig'][tag]['others'])
+            assert 1<=int(pick[6:])<=available,href
+for key,item in writing['proofs'].items():
+    assert all(item[v] for v in ('main','use','alt','when','lines','start','guard','checks')),key
+    assert min(len(item['checks']),len(item['lines']))>=2 and all(item['lines']) and all(item['checks']),key
+for card_id,changes in writing['turns'].items():
+    assert card_id in listed
+    for change in changes:
+        assert change['condition'] and change['name'] and len(change['steps'])==3 and all(change['steps'])
+assert len(writing['grades'])==34 and sum(map(len,writing['grades'].values()))==164
+for pid,(marks,url) in writing['points'].items():
+    assert sum(marks)==(70 if pid<'n24' else 77) and url.startswith('https://')
+    assert len(marks)==sum(1 for k,x in {**worked,**coach['city']}.items() if k.startswith(pid+':') and len(x['parts'])>1)
+    if pid.startswith('s'):
+        for no,total in enumerate(marks,15):
+            code=pid+':'+str(no)
+            checkpoint=0
+            for i,_ in enumerate(coach['city'][code]['parts'],1):
+                rows=writing['grades'][code+'.'+str(i)]
+                for cumulative,tip,page in rows:
+                    assert checkpoint<cumulative<=total and tip and page>0,(code,checkpoint,cumulative)
+                    checkpoint=cumulative
+            assert checkpoint==total,code
+print('答卷备选',len(expected),'主图写法',sum(map(len,writing['choices'].values()))+sum(1+len(t['others']) for t in writing['trig'].values()))
+s=json.dumps(dict(writing=writing,compass=compass,focus=focus,coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

@@ -13,5 +13,5 @@ function walk(value,prefix){
   }
  }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))walk(v,prefix+'/'+k);
 }
-for(const name of ['worked','path','coach','focus','compass'])walk(data(name),name);
+for(const name of ['worked','path','coach','focus','compass','writing'])walk(data(name),name);
 console.log('KaTeX',count);
