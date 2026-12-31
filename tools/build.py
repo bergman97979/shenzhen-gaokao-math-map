@@ -436,6 +436,41 @@ assert not any(unseen<=set().union(*(tags[k] for k in xs)) for xs in combination
 print('逐行提示',sum(len(e['why']) for e in coach['hinges'].values()),'选填导图',len(smalls),'深圳大题',len(cityrows),'参考路线标签',len(fullset),'最少整题',len(tierkeys))
 
 
-s=json.dumps(dict(coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+focus=json.loads((data/'focus.json').read_text(encoding='utf8'))
+atlas=focus['atlas']
+assert len(atlas)==7 and all(len(g['items'])==4 for g in atlas)
+twigs=[x for g in atlas for x in g['items']]
+assert [x['id'] for x in twigs]==list(range(1,29))
+assert sorted(x['lesson'] for x in twigs if x['lesson'])==list(range(1,19))
+for item in twigs:
+    assert item['refs'] and item['sample']['steps'] and re.fullmatch(r'-?\d+(/\d+)?',item['sample']['a'])
+    for r in item['refs']:
+        k,i=r.split('.')
+        assert k in worked and 0<int(i)<=len(worked[k]['parts'])
+refs=[r for t in twigs for r in t['refs']]
+assert len(refs)==len(set(refs))==80 and set(required)<=set(refs)
+tests={**required,**{k+'.'+str(i+1):v for k,q in coach['city'].items() for i,v in enumerate(q['parts'])}}
+assert set(focus['probes'])==set(tests)
+assert set(focus['fast'])==set(smalls)
+for r,exercise in focus['probes'].items():
+    assert 0<exercise['line']<=len(tests[r]['lines']) and exercise['ask'] and exercise['pen'],r
+    assert len(exercise['picks'])==len(set(exercise['picks']))==len(exercise['why'])==3
+    assert all(exercise['picks']+exercise['why'])
+for k,note in focus['fast'].items():
+    assert note['trap'] and note['fast'] and len(note['options'])==len(worked[k].get('options',[])),k
+    assert all(note['options'])
+print('导图',len(atlas),len(twigs),'关键步',len(focus['probes']),'选择填空精讲',len(focus['fast']),'逐项说明',sum(len(a['options']) for a in focus['fast'].values()))
+
+assert set(focus['revisit'])=={str(i)for i in range(1,29)}
+assert len(set(x['q']for x in focus['revisit'].values()))==28
+for k,x in focus['revisit'].items():
+    assert x['why'] and x['answer'] and x['mistake'] and len(x['lines'])>=4 and all(x['lines']) and len(x['check'])>=2 and all(x['check']),k
+print('隔天复测卷面题',len(focus['revisit']))
+assert set(focus['hard'])==set(q[0] for q in guide['hard'])
+for k,x in focus['hard'].items():
+    assert x['given'] and x['title'] and x['transfer'] and len(x['parts'])==3,k
+    assert all(p['ask'] and p['why'] and p['answer'] and p['check'] and len(p['lines'])>=3 for p in x['parts']),k
+
+s=json.dumps(dict(focus=focus,coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

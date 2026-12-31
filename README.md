@@ -1,24 +1,28 @@
 # 开卷数学 · 深圳高考数学
 
-[带我练一问](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/run/1)　[解题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn)　[按优先顺序练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route)　[整题盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route/3)
+[先测 6 题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/scan)　[解题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn)　[隔天复测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/revisit)　[整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/room)
 
-准备纸笔。先挑一道卡住的题，选关键一步，合上提示独立写真题，再换个问法检验。已经会做就直接换题。无需登录，离开练习即清空本次作答。
+准备纸笔。先试第一组。答对并且有把握的直接跳过，只看卡住的那一步。合上提示，换一道题，再独立写一问真题。隔两天按“卷面”编号复测。无需登录，离开练习即清空作答。
 
 ## 学生使用
 
-- [大题导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn) 分六类，每类三种常用写法。先找条件，再看公式和第一步。每种有两道基础短题、一道关键步骤辨别、一道即时检验和一道隔天复测，均为原创。建议隔约两天按题号复测。
-- [一式多用](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/same) 选了六个可反复用的关系，每个有三种问法和相关真题。[选择填空](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/short) 可按单选、多选、填空筛选，含 10 类、41 种具体考法。
-- [六年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/paper) 收录 2021—2026 年广东适用的 123 道高考题，含 33 道解答题和 90 道小题。76 个解答题分问均有参考推导、关键行的来由和书写自查，共 241 处说明和 210 个自查点。部分连续的小问合在同一条。16 道几何题有示意图。
-- [真题分组](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route) 先从 6 道里挑最弱的一类，再按需练 9 道组合题和 7 道综合题。这 22 道整题涉及六年大题参考解法中标出的全部 53 种做法。另列 11 道用于独立检验。若已从别处见过，换一道新题。方法标签只表示在参考答案中出现，不能用来估计掌握程度和高考分数。
-- [深圳模拟](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/city) 单列 2024 年和 2025 年一模、二模及 2026 年一模，共 25 道解答题、58 个分问。另有 8 道原创补强题。全站 33 道近年高考大题和这 25 道模拟大题都可整题盲练，先写完所有问，再逐问核对和重写遗漏的部分。
-- “带我练一问”按学生选择的常规用时设置十分之一的尝试目标，三步共用一次计时。[基础短测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/test) 两轮合计一个时间目标。计时包含当前练习内的读题、讲解和订正。若另做练习，时间需要另加。验证效率需在同等难度的陌生题上比较全部学习用时、独立答题表现和延迟复测结果。
+- [大题导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn) 从题目条件出发，分 7 类、28 个分支。每个分支有起手算式、注意事项、一题图解和对应真题。分图关联近六年全部 76 个解答题分问，另含 4 道考查切线的选填题。遇到基础困难时可从[带我练一问](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/run/1)里选一项，共 18 种常用写法。
+- [自测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/scan) 分五组，前四组各六题，最后一组四题。先算后补，答对但没把握的也可以重练。最后写一问真题，分别显示短测与订正、读题与作答、核对与补写用时。学生可选择平时学相同内容的时长，以十分之一作尝试目标。没做完或借助提示都单独说明。
+- [隔天复测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/revisit) 有 28 道原创卷面题，编号对应导图例题。复测先隐藏方法，答后每题都有图解、卷面推导和易漏点。另有 18 道[基础题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/later)，与“带我练一问”的编号对应。做过的题不再作为陌生题检验。
+- [关键步骤示例](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/fix/n25/19/3) 包括怎样选、错在哪里、合上答案怎么写和在原推导中核对。近六年高考及五份市级模拟卷共 134 个大题分问都可练。90 道选择填空有简便解法、易错点，选择题 276 个选项可分别核对。
+- [整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/room) 可按年份练整卷、选择填空或解答题。交卷后按题核对，只重做答错、漏选、未完成、没写全或没把握的题。[压轴题换题检验](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/challenge) 另有 7 道原创综合题、21 问，附图及逐问推导。
+- [一式多用](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/same) 选了六个可反复用的关系，每个有三种问法和相关真题。[选择填空](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/short) 可按单选、多选、填空筛选，含 10 类、41 种具体考法。
+- [六年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/paper) 收录 2021—2026 年广东适用的 123 道高考题，含 33 道解答题和 90 道小题。76 个解答题分问均有参考推导、关键行的来由和书写自查，共 241 处说明和 210 个自查点。部分连续的小问合在同一条。16 道几何题有示意图。
+- [真题分组](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/route) 先从 6 道里挑最弱的一类，再按需练 9 道组合题和 7 道综合题。这 22 道整题涉及六年大题参考解法中标出的全部 53 种做法。另列 11 道用于独立检验。若已从别处见过，换一道新题。方法标签只表示在参考答案中出现，不能用来估计掌握程度和高考分数。
+- [深圳模拟](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/city) 单列 2024 年和 2025 年一模、二模及 2026 年一模，共 25 道解答题、58 个分问。另有 8 道原创补强题。全站 33 道近年高考大题和这 25 道模拟大题都可整题盲练，先写完所有问，再逐问核对和重写遗漏的部分。
+- “带我练一问”按学生选择的常规用时设置十分之一的尝试目标，三步共用一次计时。[基础短测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/test) 两轮合计一个时间目标。计时包含当前练习内的读题、讲解和订正。若另做练习，时间需要另加。验证效率需在同等难度的陌生题上比较全部学习用时、独立答题表现和延迟复测结果。
 - 系统核对选项与部分数字填答，证明与演算由学生对照参考答卷自查。这里的解法和自查点未经官方阅卷验证。题意按原卷重述，图形只说明一种可能的位置。原卷链接在各年份页，部分存档为第三方重排版。访问外部原卷需联网。
 
 ## 更多练习和资料
 
-- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
-- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
-- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
+- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
+- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
+- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=13#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
 - 真题导图里的练习用来说明相关方法。每题先给一条推荐解法。其他解法保留在教师资料。相关练习可能只练原题中的一个步骤。
 
 ## 教师资料
@@ -114,7 +118,7 @@
 
 ## 构建
 
-首页和真题详解由 `fast.js`、`coach.js` 与对应的样式文件显示。`data/coach.json` 保存导图、关键行解释、原创练习、深圳模拟和优先题单。`data/path.json` 保存六类写法、短题和代表题。`data/worked.json` 保存六年分步详解，`sketch.js` 根据题号和小问画图。公式使用本地 KaTeX 0.16.22，许可见 `vendor/` 文件头。
+新增的分支导图、关键步、选项解释及复测题在 `data/focus.json`。`focus.js` 负责自测、复测及逐步检验，`examroom.js` 负责整卷练习，`mini.js` 提供图解。首页和真题详解由 `fast.js`、`coach.js` 与对应的样式文件显示。`data/coach.json` 保存导图、关键行解释、原创练习、深圳模拟和优先题单。`data/path.json` 保存六类写法、短题和代表题。`data/worked.json` 保存六年分步详解，`sketch.js` 根据题号和小问画图。公式使用本地 KaTeX 0.16.22，许可见 `vendor/` 文件头。
 
 原基础练习的 84 道小题和 12 道大题取自现有练习。分步问题、提示和选题顺序在 `data/students.json`，题干和解析在 `data/decisions.json`。直接打开首页可见解题导图，旧练习仍可通过原模型链接或首页的“基础练习”进入。在网址中指定 `view=teacher` 可直接打开资料库。
 

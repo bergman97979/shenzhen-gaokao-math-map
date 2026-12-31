@@ -30,13 +30,13 @@ const paperURL=p=>root+(cityIDs.includes(p)?'/city/':'/paper/')+p;
 const ordered=Object.keys(worked).sort((a,b)=>b.split(':')[0].localeCompare(a.split(':')[0])||+a.split(':')[1]-b.split(':')[1]);
 const fullPart=p=>p.no.replace(/^[0-9]+/,'')||'本题';
 let resize,timer;
-function stop(){resize?.disconnect();clearInterval(timer);coach.cancel()}
+function stop(){resize?.disconnect();clearInterval(timer);coach.cancel();focus.cancel()}
 function head(title,body,wide=false,tab=''){
  resize?.disconnect();
  document.title=title+' · 深圳高考数学';
  document.body.dataset.mode='learn';document.body.classList.remove('hasCard','hasPaper');
  main.className='guide'+(wide?' fg-wide':'');
- const links=[['','解题导图'],['paper','真题详解'],['city','深圳模拟'],['mind','全部考点']];
+ const links=[['','解题导图'],['paper','历年真题'],['city','深圳模拟'],['mind','全部考点']];
  main.innerHTML=`<div class="fg-head"><a class="fg-logo" href="#learn">${icon('book')}深圳高考数学</a>
  <div class="fg-nav">${links.map(([id,t])=>`<a href="${root}${id?'/'+id:''}" ${tab===id?'aria-current="page"':''}>${t}</a>`).join('')}</div></div>
  ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a></footer>`;
@@ -70,29 +70,26 @@ function wires(canvas){
   const path=compact?`M ${a} ${b} V ${y-11} Q ${a} ${y} ${x} ${y}`:`M ${a} ${b} C ${mid} ${b} ${mid} ${y} ${x} ${y}`;
   return `<path d="${path}" stroke="${compact?'#91a7c5':el.style.getPropertyValue('--ink')}"/>`;
  }).join('');
+ const special=$('.mx-seven');if(special){
+  const pos=special.getBoundingClientRect(),x=(pos.left+pos.right)/2-bb.left;
+  svg.insertAdjacentHTML('beforeend',`<path d="M ${x} ${hub.bottom-bb.top} V ${pos.top-bb.top}" stroke="#94aaca"/>`)
+ }
 }
 function home(){
  head('解题导图',`<section class="fg-panel fg-map">
- <div class="fg-intro"><div><h1>大题怎么从头写到尾？</h1><p>选关键一步，独立写一问，再换题检查。</p></div><a class="fg-go" href="#learn/run/1">带我练一问 ${icon('arrow')}</a></div>
+ <div class="fg-intro"><div><h1>今天只补不会的那一步</h1><p>先测 6 题，答对又有把握的直接跳过。</p></div><a class="fg-go" href="#learn/scan">开始自测 ${icon('arrow')}</a></div>
  ${coach.mapTabs('')}<div class="fg-tree"><svg class="fg-edges" aria-hidden="true"></svg>
- <div class="fg-hub">${icon('map')}<b>解题思维导图</b><small>六类大题 · 十八种写法</small></div>
- ${groups.map((g,i)=>`<section class="fg-node ${i%2?'fg-right':'fg-left'}" style="--ink:${tint[i]}">
+ <div class="fg-hub">${icon('map')}<b>解题思维导图</b><small>看题目条件，选一条路</small></div>
+ ${window.SZ.focus.atlas.slice(0,6).map((g,i)=>`<section class="fg-node ${i%2?'fg-right':'fg-left'}" style="--ink:${tint[i]}">
  <a class="fg-title" href="#learn/topic/${i+1}">${mark(i)}<b>${g.name}</b>${icon('arrow')}</a>
- <div class="fg-pairs">${g.lessons.map((m,j)=>`<a href="${methodURL(3*i+j)}"><span>${m.cue}</span>${icon('arrow')}<b>${m.action}</b></a>`).join('')}</div>
+ <div class="fg-pairs">${g.items.map((m,j)=>`<a href="#learn/leaf/${m.id}"><span>${m.cue}</span>${icon('arrow')}<b>${m.act}</b></a>`).join('')}</div>
  </section>`).join('')}
- </div>
- <div class="fg-base"><a href="#learn/sprint">${icon('pen')} 压轴题怎么拆</a><a href="#learn/test">${icon('paper')} 先测 6 题</a><a href="#learn/later">${icon('book')} 隔天复测</a></div></section>`,true);
+ <a class="mx-seven" href="#learn/topic/7">${icon('map')} 新定义与构造 ${icon('arrow')}</a></div>
+ <div class="fg-base"><a href="#learn/run/1">${icon('pen')} 带我练一问</a><a href="#learn/room">${icon('paper')} 整卷练习</a><a href="#learn/revisit">${icon('book')} 隔天复测</a></div></section>`,true);
 }
 const back=(link,name)=>`<a class="fg-back" href="${link}">${icon('back')}${name}</a>`;
 const topbar=(link,name,right='')=>`<div class="fg-top">${back(link,name)}${right}</div>`;
-function topic(i){
- const g=groups[i];
- if(!g)return home();
- head(g.name,`<div class="fg-panel" style="--ink:${tint[i]}">${topbar(root,'回到导图')}<div class="fg-chapter">${mark(i)}<h1>${g.name}</h1></div>
- <div class="fg-limbs cp-topic">${g.lessons.map((m,j)=>`<a class="fg-limb" href="${methodURL(3*i+j)}">
- <div><span>${m.cue}</span>${icon('arrow')}<strong>${m.action}</strong></div><div class="fg-limit">${math(m.formula)}</div></a>`).join('')}</div>
- <a class="fg-minor fg-block" href="#learn/test/${i+1}">只测这三种 ${icon('arrow')}</a></div>`);
-}
+function topic(i){return focus.tree(i)}
 const numbered=lines=>`<ol class="fg-lines">${lines.map(s=>`<li><div class="fg-limit">${math(s)}</div></li>`).join('')}</ol>`;
 function listRef(ref){
  const [key,n]=ref.split('.'),x=worked[key],part=x.parts[+n-1];
@@ -101,6 +98,7 @@ function listRef(ref){
 function lesson(i){return coach.lesson(i)}
 function sprint(){
  head('压轴题怎么拆',`<section class="fg-panel">${topbar(root,'大题导图')}<h1>压轴题怎么拆</h1><p class="fg-note">先写第一问，再看它留下了什么。展开答卷中的“这一步怎么想到？”查看推理。</p>
+ <a class="fg-minor fg-block" href="#learn/challenge">7 道原创压轴题 · 换题检验 ${icon('arrow')}</a>
  ${hard.map(([key,t,p])=>`<a class="fg-item" href="${qHref(key)}"><div><small>${label(key)}</small><b>${h(t)}</b><p>${h(p)}</p></div>${icon('arrow')}</a>`).join('')}</section>`);
 }
 function paper(pid,focus){
@@ -110,6 +108,7 @@ function paper(pid,focus){
  const base=paperURL(id);
  head('真题详解',`<section class="fg-panel"><div class="fg-intro"><div><h1>广东适用高考数学卷</h1><p>按原卷重述题意，逐问写出参考解答。</p></div>
  <a class="fg-source" href="${h(papers.find(p=>p.id===id).url)}" target="_blank" rel="noopener">查看原卷 ↗</a></div>
+ <a class="fg-go fg-block" href="#learn/room/${id}">限时做 20${id.slice(1)} 年真题 ${icon('arrow')}</a>
  <div class="cp-minilinks"><a href="#learn/route">按优先顺序练 ${icon('arrow')}</a><a href="#learn/short">选择填空导图 ${icon('arrow')}</a></div><div class="fg-years">${['n26','n25','n24','n23','n22','n21'].map(y=>`<a ${y===id?'aria-current="page"':''} href="${paperURL(y)}/${active}">20${y.slice(1)}</a>`).join('')}</div>
  <div class="fg-tabs">${[['big','解答题'],['short','选择与填空'],['all','全部题目']].map(([k,t])=>`<a ${k===active?'aria-current="page"':''} href="${base}/${k}">${t}</a>`).join('')}</div>
  ${cats.map(t=>`<section class="fg-paper">${cats.length>1?`<h2>${t}题</h2>`:''}${ordered.filter(k=>k.startsWith(id+':')&&type(k)===t).map(k=>`<a class="fg-item" href="${qHref(k)}"><span class="fg-no">${k.split(':')[1]}</span><div><b>${h(worked[k].title)}</b>${worked[k].parts.length>1?`<small>${worked[k].parts.length} 个分问</small>`:''}</div>${icon('arrow')}</a>`).join('')}</section>`).join('')}
@@ -158,14 +157,15 @@ function exam(key,n,full=false){
  ${full?fullText():`${n>1?`<details class="fg-prev" open><summary>前面各问（条件按各问要求使用）</summary>${x.parts.slice(0,n-1).map(prompt).join('')}</details>`:''}
  ${prompt(v)}${draw(sketch)}${carry}
  ${opts?`<div class="fg-opts">${opts}</div><div class="fg-choice"><button class="fg-go fg-grade">核对选项</button><span role="status"></span></div>`:''}
+ ${focus.quickLink(key,n)}
  <div class="fg-reading"><div class="fg-hint" hidden><b>为什么这样做</b><p class="fg-limit">${math(v.signal)}</p><b>第一行</b><p class="fg-limit">${math(v.first)}</p></div>
  <div class="fg-proof" hidden><div class="cp-solution-flow" hidden>${coach.roadmap(key,n)}</div><h2>参考答卷</h2>${proof(v,key,n)}</div></div>
  <div class="fg-actions"><button class="fg-minor fg-clue">${icon('bulb')}看第一步</button><button class="fg-minor fg-step" hidden>下一步</button><button class="fg-go fg-open">看完整答卷 ${icon('down')}</button></div>
  <div class="fg-end" hidden>${window.SZ.coach.gaps[key]?`<a class="fg-item" href="#learn/extra/${key.replace(':','/')}">同类补强题 ${icon('arrow')}</a>`:''}<div class="fg-top"><button class="fg-hide">收起重做</button><a class="fg-go" href="${nxt}">${more?'下一问':nxt===url?'返回本卷':'下一题'} ${icon('arrow')}</a></div>
- ${related.length?'<h2>回到解题导图</h2>'+related.map(m=>`<a class="fg-item" href="${methodURL(m.index)}">${m.cue} → ${m.action}${icon('arrow')}</a>`).join(''):''}</div>`}
+ ${focus.after(key,n)}${!more?focus.extraLink(key):''}${related.length?'<h2>回到解题导图</h2>'+related.map(m=>`<a class="fg-item" href="${methodURL(m.index)}">${m.cue} → ${m.action}${icon('arrow')}</a>`).join(''):''}</div>`}
  <small class="fg-fine">题意据原卷重述。解法供核对步骤，阅卷以正式评分细则为准。</small></section>`,false,mock?'city':'paper');
  if(full)return;
- const hint=$('.fg-hint'),show=$('.fg-proof'),lines=all('.fg-lines li'),step=$('.fg-step'),clue=$('.fg-clue');
+ const hint=$('.fg-reading>.fg-hint'),show=$('.fg-proof'),lines=all('.fg-proof .fg-lines li'),step=$('.fg-step'),clue=$('.fg-clue');
  const choices=all('.fg-opt');
  choices.forEach(btn=>btn.onclick=()=>{
   const yes=btn.getAttribute('aria-pressed')!=='true';
@@ -176,7 +176,7 @@ function exam(key,n,full=false){
   const picks=choices.map((e,i)=>e.getAttribute('aria-pressed')==='true'?letters[i]:'').join('');
   const right=v.answer.match(/^[ABCD]+/)[0],out=$('.fg-choice span');
   out.textContent=!picks?(kind==='多选'?'可选多项。':'请先选一项。'):right===picks?'答对了。':picks.split('').every(c=>right.includes(c))?'选的都对，还有遗漏。':'有选项判断错了，再试一次。';
-  out.classList.toggle('fg-wrong',right!==picks);
+  out.classList.toggle('fg-wrong',right!==picks);if(picks)focus.reply(key,picks);
  };
  let shown=0;
  function reveal(k,open=false){
@@ -291,9 +291,12 @@ function test(chapter,batch=0){
  const update=()=>{limit=Number($('.fg-clock select').value)*6;$('.fg-start').innerHTML=`开始 ${list.length} 题 · 总目标 ${limit/60} 分钟 ${icon('arrow')}`};
  $('.fg-clock select').onchange=update;update();$('.fg-start').onclick=start;
 }
-const coach=window.makeCoach({main,$,all,h,math,icon,mark,tint,lessons,groups,worked,papers,head,fit,numbered,methodURL,topbar,root,qHref,listRef,fullPart,type,label,number,home,answerBox});
+const common={main,$,all,h,math,icon,mark,tint,lessons,groups,worked,papers,head,fit,numbered,methodURL,topbar,root,qHref,listRef,fullPart,type,label,number,home,answerBox};
+const coach=window.makeCoach(common);
+const focus=window.makeFocus({...common,coach});
 function route(id){
  const [,,a,b,c]=location.hash.slice(1).split('/');
+ if(focus.routes.includes(id))return focus.render(id,a,b,c);
  if(coach.routes.includes(id))return coach.render(id,a,b);
  switch(id){
   case 'city':return city(a);
@@ -308,5 +311,5 @@ function route(id){
 }
 main.addEventListener('toggle',()=>{if(main.classList.contains('guide'))fit()},true);
 document.fonts.addEventListener('loadingdone',()=>{if(main.classList.contains('guide')){all('.katex').forEach(e=>delete e.dataset.base);fit()}});
-return {route,stop,link,accept:id=>!id||coach.routes.includes(id)||['city','test','sprint','how','topic','paper','exam','full'].includes(id)};
+return {route,stop,link,accept:id=>!id||focus.routes.includes(id)||coach.routes.includes(id)||['city','test','sprint','how','topic','paper','exam','full'].includes(id)};
 })();

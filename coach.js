@@ -248,8 +248,8 @@ function practice(i,mode){
   <div class="fg-stats"><h2>共用 ${elapsed(total)}</h2>${plan}
    ${titles.map((t,j)=>`<div class="cp-report"><span>${t}</span><b>${seen[j]?(j===0&&!alone?'首选正确':'自查写全'):!alone&&j===1&&realHelp?'借助提示':'需要再练'}</b><span>${elapsed(stops[j]-(stops[j-1]||0))}</span></div>`).join('')}</div>
    <p class="fg-note">含读题、解答、看提示和订正。系统只核对选项和填入的数字，推导过程由你自查。离开后清空。</p>
-   ${!complete?go(methodURL(i),'回看「'+m.action+'」',true):''}
-   ${!late?`<div class="cp-later"><b>隔两天，再做第 ${pad(i+1)} 题</b><p>从主图下方进入“隔天复测”，按题号找。先别看题，留到下一次。</p><a href="${back}${i+1}">复测题 ${pad(i+1)} ${arrow}</a></div>`:go('#learn/paper','找一份没练过的真题',true)}
+   ${!complete?go(hinges[m.refs[0]]?'#learn/fix/'+key.replace(':','/')+'/'+n:methodURL(i),'只补最容易错的那一步',true):''}
+   ${!late?`<div class="cp-later"><b>隔两天，再做第 ${pad(i+1)} 题</b><p>从首页进入“隔天复测”，选“基础题”，按题号找。先别看题，留到下一次。</p><a href="${back}${i+1}">复测题 ${pad(i+1)} ${arrow}</a></div>`:go('#learn/paper','找一份没练过的真题',true)}
    ${more('再找一道同类真题',m.refs.slice(1).map(listRef).join(''))}
    ${alone?refButton(m.refs[0],'回看对应真题'):''}`))
  }
@@ -262,6 +262,7 @@ function reveal(sel){
 function deck(mode){
  const late=mode==='later';
  screen(late?'隔天复测':'换题自测',plainSection(0,`${topbar(home,'大题导图')}<h1>${late?'隔天复测':'换题自测'}</h1><p>按上次的题号选一题。这里先藏起章节和公式，做完再对照。</p>
+ ${late?'<div class="fg-tabs mx-tabs"><a href="#learn/revisit">卷面题</a><a href="#learn/later" aria-current="page">基础题</a></div>':''}
  <div class="cp-deck">${lessons.map((m,j)=>`<a href="#learn/${mode}/${j+1}">第 ${pad(j+1)} 题</a>`).join('')}</div>
  <small class="fg-fine">不记作答历史。两组是不同的原创题，难度可能略有差别。</small>`))
 }
@@ -276,6 +277,7 @@ function priority(part){
  const items=qs.map(([k,t,p],j)=>`<a class="fg-item" href="${i===3?'#learn/solo/'+k.replace(':','/'):qHref(k)}"><span class="fg-no">${pad(j+1)}</span><div><small>${label(k)}</small><b>${t||'独立写完 '+worked[k].parts.length+' 个分问'}</b>${p?'<p>'+p+'</p>':''}</div>${arrow}</a>`).join('');
  screen('分层练真题',plainSection(i,`${topbar(home,'大题导图','<a href="#learn/paper">按年份找</a>')}<h1>先练哪一道？</h1>
  <div class="fg-tabs cp-route">${buttons}</div><p>${intro}</p>${items}
+ ${i===2?go('#learn/challenge','原创压轴题 · 换题检验',true):''}
  ${more('为什么选这些题？','<p>2021—2026 年的 33 道大题，按教师库标记的 53 种做法选了 22 道，分三组练。每道都按整题计算，剩下 11 道单列给你自测。</p><p>每种做法在 22 道中至少出现一次。会不会自己想到，要用没做过的题检验。若在其他入口已做过某题，换一道。</p>')}`),'paper');
 }
 
