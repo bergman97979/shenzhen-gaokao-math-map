@@ -1,21 +1,24 @@
 # 开卷数学 · 深圳高考数学
 
-[解题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn)　[先测 6 题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/test)　[六年真题详解](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/paper)　[全部考点](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/mind)
+[带我练一问](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/run/1)　[解题思维导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn)　[按优先顺序练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route)　[整题盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route/3)
 
-先试第一组六题。答对就过，卡住时点“不会”，对照算式，再换一组问法。做错两次的题优先补。能写出第一行后，跟着链接做一道真题，在纸上写完整过程。无需登录，退出不保存个人作答。
+准备纸笔。先挑一道卡住的题，选关键一步，合上提示独立写真题，再换个问法检验。已经会做就直接换题。无需登录，离开练习即清空本次作答。
 
 ## 学生使用
 
-- 首页从六类解答题进入 18 种常用写法。每种有识别条件、公式、操作、易错点、一对短题和真题入口。36 道短题均为原创，不计入高考考频。每次 6 题，也可以点一个分支只测 3 题。计时只统计答题用时，建议时限为平时单轮复习的十分之一。
-- 推荐先看各方法的首道真题及[七道综合题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/sprint)。其中 24 道解答题和 1 道填空题互不重复。24 道约占历年 255 道解答题的 9.4%。这只描述选题规模。实际学习用时和得分变化需要用没练过的试卷另行检验。
-- 2021—2026 年广东适用的六份高考卷共 123 道，含 33 道解答题和 90 道小题。按索引拆成 166 条，部分连续的子问合并在一条里。每条重述条件、设问和参考推导。先在纸上做，再看第一步、分步推导或整题详解。16 道几何题配有示意图。图中位置仅为一例。选择题按选项组合核对，多选区分错选与漏选。填空、证明和计算题对照答案自查。解答未经官方阅卷验证。
-- 真题原卷链接在各年份页。部分存档为第三方重排版。详解和导图在离线文件中可直接使用，访问外部原卷需要网络。历史年份的题型和考点可从“全部考点”查阅。
+- [大题导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn) 分六类，每类三种常用写法。先找条件，再看公式和第一步。每种有两道基础短题、一道关键步骤辨别、一道即时检验和一道隔天复测，均为原创。建议隔约两天按题号复测。
+- [一式多用](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/same) 选了六个可反复用的关系，每个有三种问法和相关真题。[选择填空](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/short) 可按单选、多选、填空筛选，含 10 类、41 种具体考法。
+- [六年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/paper) 收录 2021—2026 年广东适用的 123 道高考题，含 33 道解答题和 90 道小题。76 个解答题分问均有参考推导、关键行的来由和书写自查，共 241 处说明和 210 个自查点。部分连续的小问合在同一条。16 道几何题有示意图。
+- [真题分组](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/route) 先从 6 道里挑最弱的一类，再按需练 9 道组合题和 7 道综合题。这 22 道整题涉及六年大题参考解法中标出的全部 53 种做法。另列 11 道用于独立检验。若已从别处见过，换一道新题。方法标签只表示在参考答案中出现，不能用来估计掌握程度和高考分数。
+- [深圳模拟](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/city) 单列 2024 年和 2025 年一模、二模及 2026 年一模，共 25 道解答题、58 个分问。另有 8 道原创补强题。全站 33 道近年高考大题和这 25 道模拟大题都可整题盲练，先写完所有问，再逐问核对和重写遗漏的部分。
+- “带我练一问”按学生选择的常规用时设置十分之一的尝试目标，三步共用一次计时。[基础短测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/test) 两轮合计一个时间目标。计时包含当前练习内的读题、讲解和订正。若另做练习，时间需要另加。验证效率需在同等难度的陌生题上比较全部学习用时、独立答题表现和延迟复测结果。
+- 系统核对选项与部分数字填答，证明与演算由学生对照参考答卷自查。这里的解法和自查点未经官方阅卷验证。题意按原卷重述，图形只说明一种可能的位置。原卷链接在各年份页，部分存档为第三方重排版。访问外部原卷需联网。
 
 ## 更多练习和资料
 
-- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
-- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
-- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=11#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
+- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
+- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
+- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=12#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
 - 真题导图里的练习用来说明相关方法。每题先给一条推荐解法。其他解法保留在教师资料。相关练习可能只练原题中的一个步骤。
 
 ## 教师资料
@@ -111,13 +114,13 @@
 
 ## 构建
 
-首页和真题详解由 `fast.js` 与 `fast.css` 显示。`data/path.json` 保存六类写法、短题和代表题。`data/worked.json` 保存六年分步详解，`sketch.js` 根据题号和小问画图。公式使用本地 KaTeX 0.16.22，许可见 `vendor/` 文件头。
+首页和真题详解由 `fast.js`、`coach.js` 与对应的样式文件显示。`data/coach.json` 保存导图、关键行解释、原创练习、深圳模拟和优先题单。`data/path.json` 保存六类写法、短题和代表题。`data/worked.json` 保存六年分步详解，`sketch.js` 根据题号和小问画图。公式使用本地 KaTeX 0.16.22，许可见 `vendor/` 文件头。
 
 原基础练习的 84 道小题和 12 道大题取自现有练习。分步问题、提示和选题顺序在 `data/students.json`，题干和解析在 `data/decisions.json`。直接打开首页可见解题导图，旧练习仍可通过原模型链接或首页的“基础练习”进入。在网址中指定 `view=teacher` 可直接打开资料库。
 
 - `data/knowledge.txt`、`data/hist-keys.txt` 和 `data/cards-*.txt` 保存知识点、题型、例题、解法及易错点。
 - `data/archive.json` 保存 2000–2020 年的卷别、来源、题号、考法和大题思路。`data/papers.json` 与 `data/index.txt` 保存近年真题和深圳卷。`data/practice.json`、`data/quick.json` 为原创练习。
-- 运行 `python3 tools/build.py` 校验题号、年份、解法及引用，生成 `data.js`。运行 `python3 tools/offline.py 深圳高考数学题型地图.html` 生成可本地打开的单文件。
+- 运行 `python3 tools/build.py` 校验题号、年份、解法及引用，生成 `data.js`。运行 `node tools/verify.cjs` 严格检查解答、公式及题目中的数学排版。运行 `python3 tools/offline.py 深圳高考数学题型地图.html` 生成可本地打开的单文件。
 
 
 ## 逐题核对数据

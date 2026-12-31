@@ -379,6 +379,63 @@ assert sum(len(worked[k]['parts'])>1 for k in target)==24
 print('大题路线',len(entries),'题型',len(target),'例题','真题详解',len(worked),'题',sum(len(r['parts']) for r in worked.values()),'条')
 
 
-s=json.dumps(dict(worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
+
+# Content checks for the step-by-step guidance, writing tests and city papers.
+coach=json.loads((data/'coach.json').read_text(encoding='utf8'))
+large={k for k,q in worked.items() if len(q['parts'])>1}
+required={k+'.'+str(i+1):p for k in large for i,p in enumerate(worked[k]['parts'])}
+assert set(coach['hinges'])==set(required)
+for k,notes in coach['hinges'].items():
+    assert len(notes['route'])==3 and len(notes['check'])>=2 and notes['why']
+    assert all(1<=int(no)<=len(required[k]['lines']) and reason for no,reason in notes['why'].items()),k
+for k in ['bridges','transfer','delayed']:
+    assert len(coach[k])==18
+    for entry in coach[k]:
+        assert entry['q'] and len(entry['lines'])>=3 and entry['check']
+        if k=='bridges':
+            assert len(entry['choices'])==len(entry['reasons'])==len(set(entry['choices']))==3
+        else:
+            assert len(entry['check'])>=2 and re.fullmatch(r'-?\d+(/\d+)?',entry['a'])
+            assert not entry['a'].endswith('/0')
+assert len({q['q'] for t in ('bridges','transfer','delayed') for q in coach[t]})==54
+assert len(coach['shared'])==6
+for t in coach['shared']:
+    assert len(t['cases'])==3 and all(1<=a<=18 for a in t['methods'])
+    for ref in t['cases']:
+        k,i=ref['ref'].split('.')
+        assert k in worked and 1<=int(i)<=len(worked[k]['parts'])
+smalls=[k for group in coach['short'] for branch in group['nodes'] for k in branch['keys']]
+assert len(smalls)==90 and set(smalls)==set(worked)-large
+cityrows={}
+for p in papers:
+    if p['id'] not in ['s241','s242','s251','s252','s261']:continue
+    for row in p['items']:
+        no=re.match(r'\d+',row[0])[0]
+        if int(no)<15:continue
+        cityrows.setdefault(p['id']+':'+no,[]).append(row[0])
+assert len(cityrows)==25 and len(coach['gaps'])==8 and set(coach['gaps'])<=set(cityrows)
+assert set(coach['city'])==set(cityrows)
+for k,q in coach['city'].items():
+    assert k not in worked and q['given'] and q['title']
+    assert [v['no'] for v in q['parts']]==cityrows[k],k
+    for v in q['parts']:
+        assert v['first']==v['lines'][0] and len(v['lines'])>=2 and v['answer'] and v['check'] and v['ask'] and v['signal'],k
+# Limit this check to labels on the teacher's reference paths. It does not
+# estimate a student's ability to solve a problem or the time they will take.
+tags={k:set().union(*(set(M['byRow'][k.split(':')[0]+':'+p['no']][0]) for p in worked[k]['parts'])) for k in large}
+tierkeys=[row[0] for row in coach['tiers']]
+assert len(tierkeys)==len(set(tierkeys))==22 and set(tierkeys)<large
+fullset=set().union(*tags.values())
+assert len(fullset)==53 and set().union(*(tags[k] for k in tierkeys))==fullset
+from itertools import combinations
+fixed={k for k in large if set().union(*(tags[q] for q in large-{k}))!=fullset}
+unseen=fullset-set().union(*(tags[k] for k in fixed))
+usable={q for q in large-fixed if tags[q]&unseen}
+assert len(fixed)==17 and len(usable)>=4
+assert not any(unseen<=set().union(*(tags[k] for k in xs)) for xs in combinations(sorted(usable),21-len(fixed)))
+print('逐行提示',sum(len(e['why']) for e in coach['hinges'].values()),'选填导图',len(smalls),'深圳大题',len(cityrows),'参考路线标签',len(fullset),'最少整题',len(tierkeys))
+
+
+s=json.dumps(dict(coach=coach,worked=worked,guide=guide,review=review,students=students,shortlists=shortlists,compact=compact,training=training,models=M,quick=quick,practice=practice,cards=cards,papers=papers,groups=list(groups)),ensure_ascii=False,separators=(',',':'))
 assert '</script' not in s.lower()
 (root/'data.js').write_text('window.SZ='+s+';\n',encoding='utf-8')

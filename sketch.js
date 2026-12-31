@@ -330,4 +330,326 @@ window.examPlane = function examPlane(key, n=1) {
     '<g text-anchor="middle" font-family="Times New Roman,Times,serif" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+labels+'</g></svg>';
 };
 ;
-window.examSketch=(key,n)=>window.examGeo?.(key,n)||window.examPlane?.(key,n)||'';
+/* Shenzhen practice papers. Later givens are shown only for the corresponding part.
+   Solids are parallel projections. All plane drawings use equal x and y scales. */
+window.examCity = function examCity(key,n=1) {
+  const part=Number(n), later=part>1;
+  const ink='#203a59', teal='#007769', rear='#657d96', dim='#8399b1', mint='#dff4ef', ice='#f0f5fb';
+  const round=v=>Math.round(v*100)/100, sqrt=Math.sqrt;
+  const p=Object.create(null);
+  let title='', h=212, fill='', hidden='', edges='', dots='', letters='', plane=false;
+  const list=spec=>typeof spec==='string'?spec.split(' ').map(a=>p[a]):spec;
+  const coords=spec=>list(spec).map(pt=>pt.map(round).join(',')).join(' ');
+  const mix=(a,b,t=.5)=>a.map((v,i)=>v+t*(b[i]-v));
+  function text(x,y,t,c=ink,size=18) {
+    letters+=`<text x="${round(x)}" y="${round(y)}" fill="${c}" font-size="${size}">${t}</text>`;
+  }
+  function point(k,xy,dx,dy,mark=false,c=mark?teal:ink) {
+    const [x,y]=p[k]=xy;
+    if(mark) dots+=`<circle cx="${round(x)}" cy="${round(y)}" r="3.35" fill="${c}" stroke="white" stroke-width="1.1"/>`;
+    const sub=k[1]?`<tspan font-size="12.5" font-style="normal" dy="4">${k[1]}</tspan>`:'';
+    text(x+dx,y+dy,k[0]+sub,c,19);
+    return xy;
+  }
+  function face(spec,c=mint) {
+    fill+=`<polygon points="${coords(spec)}" fill="${c}"/>`;
+  }
+  function line(spec,c=ink,dash=false,w=c===teal?2.15:1.8) {
+    const s=`<polyline points="${coords(spec)}" stroke="${c}" stroke-width="${w}"${dash?' stroke-dasharray="4.5 4"':''}/>`;
+    if(dash) hidden+=s;
+    else edges+=s;
+  }
+  function corner(a,b,c,d=11) {
+    const near=a=>mix(b,a,d/Math.hypot(a[0]-b[0],a[1]-b[1]));
+    const u=near(a), v=near(c);
+    line([u,u.map((x,i)=>x+v[i]-b[i]),v],teal,false,1.45);
+  }
+  function curve(f,a,b,count=96) {
+    return Array.from({length:count+1},(_,i)=>f(a+(b-a)*i/count));
+  }
+  if(!Number.isInteger(part)||part<1) return '';
+  function axes(x,y,unit,dx=-12,dy=19) {
+    p.O=[x,y];
+    line([[15,y],[339,y]],dim,false,1.25);
+    line([[x,h-13],[x,13]],dim,false,1.25);
+    face([[331,y-3.3],[341,y],[331,y+3.3]],dim);
+    face([[x-3.3,21],[x,11],[x+3.3,21]],dim);
+    text(347,y+5,'x',rear,17);
+    text(x+13,21,'y',rear,17);
+    text(x+dx,y+dy,'O',rear,17);
+    return (a,b)=>[x+unit*a,y-unit*b];
+  }
+  switch(key) {
+    case 's241:16': {
+      if(part>2)return '';
+      title='四棱锥 P-ABCD 的底面是菱形，M 在 DP 上，DM 为 MP 的两倍'+(later?'，角 ADC 为 60 度':'');
+      point('D',[46,180],-13,7);
+      point('P',[310,180],13,7);
+      point('C',[100,64],-13,-2);
+      point('A',[187,136],15,0);
+      point('B',[241,20],13,3);
+      point('M',mix(p.D,p.P,2/3),1,21,true);
+      face('A B P',ice);
+      face('A M C');
+      line('D A B',rear,true);
+      line('P A',rear,true);
+      line('D B',later?rear:ink,true);
+      line('C A M',teal,true);
+      line('P D C B P C');
+      line('C M',teal);
+      break;
+    }
+    case 's242:15': {
+      if(part>2)return '';
+      title='三棱柱 ABC-A₁B₁C₁，AB 与 AC 等长，A₁B 与 A₁C 等长'+(later?'，角 BAC 为直角':'');
+      point('A',[103,183],-13,10);
+      point('B',[257,183],13,10);
+      point('C',[158,137],-14,5);
+      point('A1',[103,66],-16,4);
+      point('B1',[257,66],16,4);
+      point('C1',[158,20],-15,1);
+      face('A1 B1 C1',ice);
+      face(later?'A1 C1 B':'B C C1 B1',mint);
+      if(later) face('A1 B C','#e9f1fb');
+      line('A C B',rear,true);
+      line('C C1',rear,true);
+      line('A1 C',teal,true);
+      if(later) {
+        line('C1 B',teal,true);
+        corner(p.B,p.A,p.C,16);
+      }
+      line('A B B1 C1 A1 A'); line('A1 B1');
+      line('A1 B',teal);
+      break;
+    }
+    case 's251:16': {
+      if(part>2)return '';
+      title='直三棱柱 ABC-A₁B₁C₁，D、E 分别是 AA₁、BC₁ 的中点'+(later?'，BB₁ 长 6':'');
+      point('A',[145,146],10,18);
+      point('B',[65,184],-12,7);
+      point('C',[295,148],12,7);
+      point('A1',[145,25],-8,-7);
+      point('B1',[65,63],-16,0);
+      point('C1',[295,27],16,3);
+      point('D',mix(p.A,p.A1),-14,5,true);
+      point('E',mix(p.B,p.C1),11,14,true);
+      face('A1 B1 C1',ice); face('B B1 C1 C',later?'#f6f9fc':mint);
+      if(later) {
+        face('D B C1',mint);
+        line('B D C1',rear,true);
+        line('A1 B',teal,true);
+      }
+      line('B A C',rear,true); line('A A1',rear,true);
+      line('D E',later?rear:teal,true);
+      line('B B1 A1 C1 C B'); line('B1 C1'); line('B C1');
+      break;
+    }
+    case 's252:16': {
+      if(part>2)return '';
+      title='四棱台 ABCD-A₁B₁C₁D₁，AA₁ 垂直底面，E 是 BC 的中点';
+      point('A',[142,109],-25,-3);
+      point('B',[36,178],-13,8);
+      point('C',[200,178],5,20);
+      point('D',[306,109],14,6);
+      point('A1',[142,29],-5,-11);
+      point('B1',[89,63.5],-16,-2);
+      point('C1',[171,63.5],-2,-11);
+      point('D1',[224,29],7,-10);
+      point('E',mix(p.B,p.C),0,21,true);
+      face('B1 C1 D1 A1',ice);
+      face('C C1 D1 D','#f4f8fc');
+      if(later)face('A1 D1 E',mint);
+      face('A D1 E',later?'#d9eaf9':mint);
+      line('B A D',rear,true); line('A A1',rear,true);
+      line('A D1 E A',teal,true);
+      if(later)line('A1 E',teal,true);
+      line('B C D D1 A1 B1 B'); line('C C1 D1');line('B1 C1');
+      break;
+    }
+    case 's261:17': {
+      if(part>2)return '';
+      title='球 O 内接两个共底的正四棱锥 P-ABCD、Q-ABCD，'+(later?'二面角 P-AB-Q 的正切值为负三':'球心 O 在平面 ABCD 内');
+      h=246;
+      const r=94, x=180,y=h/2,z=later?r/3:0, a=sqrt(r*r-z*z), s=.29, c=sqrt(1-s*s);
+      const onCircle=t=>[x+a*Math.cos(t),y-z*c+s*a*Math.sin(t)];
+      const phi=-.30, pi=Math.PI;
+      fill+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f7fafc" stroke="${dim}" stroke-width="1.55"/>`;
+      point('P',[x,y-r*c],0,-10);
+      point('Q',[x,y+r*c],0,22);
+      point('O',[x,y],12,14,true);
+      point('A',onCircle(phi+pi),-17,4);
+      point('B',onCircle(phi+pi/2),14,17);
+      point('C',onCircle(phi),17,5);
+      point('D',onCircle(phi-pi/2),14,-9);
+      face('A B C D',mint);
+      line(curve(onCircle,pi,2*pi),dim,true,1.25);
+      line(curve(onCircle,0,pi),dim,false,1.25);
+      line('P D Q',rear,true); line('A D C',rear,true);line('P Q',rear,true,1.45);
+      line('P B Q'); line('P C Q A'); line('B C');
+      line('P A',later?ink:teal);line('A B',later?teal:ink);
+      break;
+    }
+    case 's241:19': {
+      // The first part asks which curve it is. Only draw it in the later parts.
+      if(part!==2&&part!==3)return '';
+      plane=true;
+      const ell=part===2;
+      title='示例位置，M 和 N 在'+(ell?'椭圆':'双曲线')+'上，AM 与 BN 平行，AN 与 BM 相交于 Q';
+      h=240;
+      const xy=axes(176,ell?124:130,ell?31.5:72,-11,18);
+      const a=ell?4:1, f=ell?sqrt(8):sqrt(2), b=sqrt(Math.abs(a*a-f*f));
+      const c=ell?.36:.18, s=sqrt(1-c*c), d=(ell?1:-1)*f*c;
+      const u=b*b/(a+d),v=b*b/(a-d);
+      const A=point('A',xy(f,0),-6,20,true,ink);
+      const B=point('B',xy(-f,0),5,20,true,ink);
+      point('M',xy(f+c*u,s*u),ell?15:18,ell?-5:2,true);
+      const N=point('N',xy(-f+c*v,s*v),ell?-7:13,ell?-12:-8,true);
+      const q=mix(A,N,u/(u+v));
+      point('Q',q,ell?8:-7,-12,true,ink);
+      face('A B Q');
+      if(ell)line(curve(t=>xy(a*Math.cos(t),b*Math.sin(t)),0,2*Math.PI));
+      else for(const j of [-1,1])line(curve(y=>xy(j*a*sqrt(1+(y/b)**2),y),-1.29,1.55));
+      line('A N',ink,false,1.6);line('B M',ink,false,1.6);
+      line('A M',teal);line('B N',teal);
+      break;
+    }
+    case 's242:18': {
+      if(part>2)return '';
+      plane=true;
+      title='抛物线的一条弦 AB，OM 垂直于 AB，M 在直线 y = −2 上'+(later?'，过 N 的切线与 AB 平行':'');
+      h=260;
+      const xy=axes(157,171,24.6,-24,20);
+      const k=.7,x=2*k,t=sqrt(x*x+8);
+      const onLine=z=>xy(z,k*z+2);
+      point('A',onLine(x-t),-24,2,true);
+      point('B',onLine(x+t),17,3,true);
+      point('M',xy(x,-2),4,21,true,ink);
+      line([xy(-5.3,-2),xy(6.2,-2)],dim,true,1.5);
+      text(77,p.M[1]+21,'y = −2',rear,16);
+      line(curve(t=>xy(t,t*t/4),-4.91,4.91));
+      line([onLine(-3.53),onLine(5.18)],teal);
+      line('O M',rear,true,1.7);line('A M B',ink,false,1.55);
+      if(later) {
+        const N=point('N',xy(x,k*k),-18,-8,true);
+        face([p.A,p.M,N]);
+        line([xy(-2,-2*k-k*k),xy(6.32,6.32*k-k*k)],teal,false,1.85);
+        line('M N A',rear,true,1.5);
+      }
+      break;
+    }
+    case 's251:15': {
+      if(part>2)return '';
+      plane=true;h=159;
+      title='三角形 ABC，角 A、B、C 的对边分别是 a、b、c'+(later?'，b 等于 1':'');
+      const a=276,b=a/(2+sqrt(3)),bottom=112;
+      point('B',[39,bottom],-14,6);
+      point('C',[39+a,bottom],14,6);
+      point('A',[39+a-b/2,bottom-b*sqrt(3)/2],2,-10);
+      face('A B C','#f1f7fa');
+      line('A B C');line('C A',teal);
+      text(177,bottom+21,'a');
+      text(155,68,'c');
+      text(later?324:311,79,later?'b = 1':'b',teal,18);
+      break;
+    }
+    case 's251:18': {
+      if(part>2)return '';
+      plane=true;h=264;
+      title=later?'过 N 的两条弦倾斜角互补，AC 和 BD 交于 M':'四边形 ACBD 的一种位置，弦 AB 垂直于横轴，另一条弦 CD 过点 N';
+      const xy=axes(later?122:95,132,29,-12,later?15:19);
+      const onParabola=y=>xy(y*y/2,y);
+      const r=later?1.065:1,a=r+sqrt(4+r*r),b=4/a;
+      point('N',xy(2,0),later?0:13,20,true,ink);
+      point('A',onParabola(later?a:2),-4,-10,true);
+      point('B',onParabola(later?-b:-2),later?-7:1,22,true);
+      point('C',onParabola(later?b:a),-4,-10,true);
+      point('D',onParabola(later?-a:-b),later?0:-11,21,true);
+      if(later) {
+        point('M',xy(-2,0),-5,22,true,ink);
+        face('A B M');
+        line('M A');line('M D');
+      } else {
+        face('A C B D');
+        line('A C B D A');
+      }
+      line(curve(onParabola,-3.63,3.63));
+      line('A B',teal);line('C D',teal);
+      break;
+    }
+    case 's252:15': {
+      if(part>2)return '';
+      plane=true;h=203;
+      title='三角形 ABC 的一种位置，角 A 为 60 度，从 A 向直线 BC 作高'+(later?'，BC 长 2':'');
+      const a=245,bottom=157;
+      const A=point('A',[32+a*(.5+sqrt(5)/4),bottom-a*sqrt(3)/4],0,-10);
+      const B=point('B',[32,bottom],-13,7);
+      point('C',[32+a,bottom],-4,21);
+      const H=[A[0],bottom];
+      face('A B C','#edf5fa');
+      line('A B C A');
+      line([p.C,[H[0]+29,bottom]],rear,true,1.5);
+      line([A,H],teal);
+      corner(A,H,[H[0]+29,H[1]],10);
+      text(H[0]+17,(bottom+A[1])/2+5,'h',teal);
+      text(153,bottom+22,later?'a = 2':'a');
+      break;
+    }
+    case 's252:17': {
+      if(part>2)return '';
+      plane=true;h=239;
+      title=later?'过直线 y = 2 上一点 R 的两条椭圆切线，分别与横轴相交于 M、N':'P 在椭圆上，PF 垂直于横轴，R 在直线 y = 2 上运动';
+      const xy=axes(180,157,49,-12,20),r=later?.45:.95;
+      const R=point('R',xy(r,2),1,-11,true);
+      if(later) {
+        const t=sqrt(4*r*r+48), x=(-r-t)/3,y=(-r+t)/3;
+        const M=point('M',xy(x,0),-8,22,true,ink);
+        const N=point('N',xy(y,0),12,21,true,ink);
+        face('M R N','#ebf7f5');
+        line([M,R,N],teal);
+      } else {
+        point('F',xy(sqrt(3),0),-10,22,true,ink);
+        point('P',xy(sqrt(3),.5),13,-5,true);
+        line('P F',teal);
+        line('P R',rear,true,1.5);
+        corner(p.P,p.F,p.O,9);
+      }
+      line([xy(-3.13,2),xy(3.05,2)],rear,true,1.6);
+      text(64,R[1]-8,'y = 2',rear,16);
+      line(curve(t=>xy(2*Math.cos(t),Math.sin(t)),0,2*Math.PI));
+      break;
+    }
+    case 's261:19': {
+      if(part>3)return '';
+      plane=true;h=253;
+      title=later?'椭圆与双曲线共用顶点 A₁、A₂，右焦点为 F₁、F₂，NF₁ 与 MF₂ 交于 P':'两条曲线共用顶点 A₁、A₂，M 在椭圆上，N 在双曲线上';
+      const xy=axes(later?137:180,later?154:119,later?59:53,-12,20);
+      const a=sqrt(3),b2=later?1.92:1.80,b=sqrt(b2);
+      const c=sqrt(3-b2),d=sqrt(3+b2),u=later?b2/3:.60;
+      const xM=1/sqrt(1/3+u*u/b2), xN=(later?1:-1)/sqrt(1/3-u*u/b2);
+      point('A1',xy(-a,0),16,21,true,ink);
+      point('A2',xy(a,0),-17,22,true,ink);
+      point('M',xy(xM,xM*u),later?-19:10,later?13:-12,true);
+      point('N',xy(xN,xN*u),later?16:4,later?0:22,true);
+      line(curve(t=>xy(a*Math.cos(t),b*Math.sin(t)),0,2*Math.PI,132),ink,false,1.65);
+      for(const j of [-1,1]){
+        const half= j<0&&later?.93:later?2.07:1.93;
+        line(curve(y=>xy(j*a*sqrt(1+(y/b)**2),y),-Math.min(half,later?1.4:1.93),half),ink,false,1.65);
+      }
+      if(later) {
+        point('F1',xy(c,0),-11,22,true,ink);
+        point('F2',xy(d,0),10,22,true,ink);
+        point('P',xy((c+d)/2,(d-c)/2),0,-17,true,ink);
+        line('M F2',teal);line('N F1',teal);
+        if(part===2){line('M F1',rear,true,1.55);line('N F2',rear,true,1.55);}
+        if(part===3)line('A1 P A2',rear,true,1.55);
+      } else {
+        line('A1 M A2',teal);line('A1 N A2',rear,true,1.8);
+      }
+      break;
+    }
+    default: return '';
+  }
+  return `<svg class="exam-city ${plane?'exam-plane':'exam-geo'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 ${h}" role="img" aria-label="${title}" style="display:block;width:100%;max-width:${plane?460:410}px;height:auto;margin:8px auto;break-inside:avoid;background:white"><title>${title}</title><rect width="360" height="${h}" fill="white"/>${fill}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${hidden}${edges}</g>${dots}<g text-anchor="middle" font-family="Times New Roman,Times,serif" font-style="italic" stroke="white" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${letters}</g></svg>`;
+};
+;
+window.examSketch=(key,n)=>window.examGeo(key,n)||window.examPlane(key,n)||window.examCity(key,n)||'';
