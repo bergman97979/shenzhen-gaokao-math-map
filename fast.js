@@ -39,7 +39,7 @@ function head(title,body,wide=false,tab=''){
  const links=[['','全科导图'],['paper','历年真题'],['city','深圳模拟'],['mind','真题总图']];
  main.innerHTML=`<div class="fg-head"><a class="fg-logo" href="#learn">${icon('book')}深圳高考数学</a>
  <div class="fg-nav">${links.map(([id,t])=>`<a href="${root}${id?'/'+id:''}" ${tab===id?'aria-current="page"':''}>${t}</a>`).join('')}</div></div>
- ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a><a href="evidence.html">逐题实测</a></footer>`;
+ ${body}<footer class="fg-foot"><a href="#learn/N01">基础练习</a><a href="#learn/mind/p">历年试卷</a><a href="#learn/mind/c">课标补充</a><a href="?model=prep&view=teacher#map">教师资料</a><a href="evidence.html">逐题实测</a><a href="beijing.html?v=16">北京卷首测</a></footer>`;
  window.scrollTo(0,0);
  resize=new ResizeObserver(fit);resize.observe(main);fit();
 }

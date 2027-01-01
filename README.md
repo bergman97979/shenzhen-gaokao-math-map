@@ -1,16 +1,67 @@
 # 开卷数学 · 深圳高考数学
 
-[全科导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn)　[三角专题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/unit/3)　[解三角形先试 6 题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/checkset/3/5)　[大题起手速查](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/fastmap)　[整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/room)
+[全科导图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn)　[三角专题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/unit/3)　[解三角形先试 6 题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/checkset/3/5)　[大题起手速查](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/fastmap)　[整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/room)
 
 手边有题就搜条件。想复习一章，就点章节、选专题，再点“每组先试一题”。在纸上写出依据、演算和结论。有把握且写全的跳过，卡住时只看第一步，再合上答案换一道。无需登录，不保存学习记录。
 
 ## 用一道题学会选方法
 
-1. 点[大题盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/write)，先把 2024 年第 15 题的两问写在纸上。
-2. 写完再点核对。第 2 问可以用正弦定理统一边长，也可以作高把三角形分开。看[两份答卷](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/exam/n24/15/2)时只须挑一种和自己接近的写法。
+1. 点[大题盲练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/write)，先把 2024 年第 15 题的两问写在纸上。
+2. 写完再点核对。第 2 问可以用正弦定理统一边长，也可以作高把三角形分开。看[两份答卷](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/exam/n24/15/2)时只须挑一种和自己接近的写法。
 3. 单问答卷后展开“这道题在导图哪里？”，沿板块、专题、解法组和题卡找回用到的步骤。若步骤写全了，隔两天再试一道同类题。
 
-近六年适用高考卷和五份深圳调研卷共 58 道解答题、134 个分问，每问两份参考答卷。部分备选采用同一原理的不同写法。488 张主图题卡共有 1,011 份例题写法。另有 47 条条件变化时的处理办法，按需放在相关题卡里，同一方法多处引用只算一次。
+近六年适用高考卷和五份深圳调研卷共 58 道解答题、134 个分问，每问两份参考答卷。部分备选采用同一原理的不同写法。488 张主图题卡共有 1,011 份例题写法。另有 113 条条件变化时的处理办法，按需放在相关题卡里，同一方法多处引用只算一次。
+
+## 用北京卷检验能否换题
+
+普通卷 25 套，首测平均 135.2 / 150。按同一版本连续三套新卷首测 150 的要求，最长只有一套。普通卷有编号的大题第一问通过 140 / 147，最后一道大题的第 3 问只通过 6 / 24。春季和文科另列。
+
+[分段图 · 5 段到 12 段](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16#segments)　[椭圆 · 三个分支](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16#ellipse)　[拖动横线数实根](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16#three)
+
+[学生先写一行](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16#practice)　[按年份查首测、选卡、推导与复核](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16)
+
+先冻结可用卡片，按题面锁定所选题卡，再看卡片解法。允许高中基本定义、运算、初等恒等变形与直接代入。只要需要另想关键步骤，即使最后算对也不计入地图分。以下按测试顺序排列。未核全题分的春季卷仅报通过问数。各卷都是本次项目前未试做的北京高考卷，按当时版本测试，不进入深圳题型频率。
+
+| 北京卷 | 冻结版 | 首次地图模拟分 | 首次未过 | 只重做失分后合计 |
+| --- | --- | ---: | --- | ---: |
+| 2020 | B0 | 115.5 | 4、7、8、12、15、20（2）、21（3） | 150 |
+| 2021 | B1 | 133 | 17（2）、21（2）、21（3） | 150 |
+| 2022 | B2 | 135 | 15、21（2）、21（3） | 150 |
+| 2023 | B3 | 131 | 9、15、21（1）、21（3） | 150 |
+| 2024 | B4 | 115.5 | 14、15、17（1）、19（2）、21（2）、21（3） | 150 |
+| 2025 | B5 | 135 | 14、21（2）、21（3） | 150 |
+| 2026 | B6 | 117.5 | 15、19（2）、20（1）、20（3）、21（2）、21（3） | 150 |
+| 2019 理科 | B7 | 127 | 5、8、17（3）、20（2）、20（3） | 150 |
+| 2018 理科 | B8 | 135.7 | 5、20（2）、20（3） | 150 |
+| 2017 理科 | B9 | 138.5 | 14、20（2） | 150 |
+| 2016 理科 | B10 | 145.7 | 20（3） | 150 |
+| 2015 理科 | B11 | 150 | 无 | — |
+| 2014 理科 | B11 | 145.7 | 20（3） | 150 |
+| 2013 理科 | B12 | 145.7 | 20（3） | 150 |
+| 2012 理科 | B13 | 135.7 | 2、4、20（3） | 150 |
+| 2011 理科 | B14 | 145.7 | 20（3） | 150 |
+| 2010 理科 | B15 | 131.3 | 7、14、20（2）、20（3） | 150 |
+| 2009 理科 | B16 | 134.3 | 19（1）、20（2）、20（3） | 150 |
+| 2008 理科 | B17 | 145.7 | 20（3） | 150 |
+| 2007 理科 | B18 | 145.7 | 20（3） | 150 |
+| 2006 理科 | B19 | 138 | 14、19（2） | 150 |
+| 2005 理科 | B20 | 131.3 | 11、14、19（3）、20（1） | 150 |
+| 2004 理科 | B21 | 136.3 | 8、20（1）、20（2） | 150 |
+| 2003 理科 | B22 | 136.3 | 7、13、20（2） | 150 |
+| 2002 理科 | B23 | 129 | 4、15、20（1）、20（2） | 150 |
+| 2005 春季理科 | B24 | 136.8 | 9、12、20（4） | 150 |
+| 2004 春季理科 | B25 | 25/28 问 | 15、17（2）、20（3） | 28/28 问 |
+| 2003 春季理科 | B26 | 150 | 无 | — |
+| 2002 春季理科 | B26 | 28/29 问 | 9 | 29/29 问 |
+| 2001 春季理科 | B27 | 27/28 问 | 13 | 28/28 问 |
+| 2000 春季理科 | B28 | 150 | 无 | — |
+
+各小题整题计，解答题按原题总分均分给一级小问，每问写全才计分。2004 第 8 题漏印一条判断，扣 5 分。2005 第 11、14 题因题面或答案差异各扣 5 分。第 11 题分母有无根号分两次复测。2023 第 21（1）重排本和公开解输入不同，按对照版另扣 5 分。2026 第 15 题区间开闭有异文，单列扣 5 分。2025 第 16—18 题的分值按第三方资料表。未核实官方逐步评分。AI 试做和复核不能排除训练中见过试题，不能当作学生成绩。同版连续三套新卷首测均为 150 才达到本轮目标，春季另计，旧题重做不计。旧题复测与下一卷首测有并行。2000 年春季第 24（1）按交卷时的作图说明计，若要求现场交图，该卷为 145.3。
+
+计入下方单列的文科测试，共检查 961 个首测单元，其中 878 个首次按卡写全。66 条补充办法放回原来的题卡，配相同数量的换数短题。之后的首次作答中有 81 问选用过前面修订的方法，其中 70 问通过，可能同时使用其他卡。
+
+
+另列[文科查重与末两题专项](https://bergman97979.github.io/shenzhen-gaokao-math-map/beijing.html?v=16#arts)。2002—2019 年文科卷与同年理科卷对照。入选题首次通过 39 / 40 问。另测 2015 文科整卷，首测 150 分，该卷末两题仅作答一次。文科结果不并入普通卷、春季卷。
 
 ## 怎样检查导图的效果
 
@@ -24,34 +75,34 @@
 
 首次按卡写全要求方法足够、数学推导和结论复核通过。既有样本曾用于地图设计。外卷在迭代过程中陆续加入，各卷首次作答使用的地图版本不同。通过的作答予以保留，只重测有缺口的项目。不把这些结果换算为考试成绩，不据此推断学生能节省多少时间。
 
-[查看 2024 深圳二模第 16 题原评分示例](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/full/s242/16)。深圳 2024 一模、二模和 2025 一模中 34 个分问附 164 个累计分节点。这里按原卷的一条解答路线展示，分值不能相加。另解请老师独立批改。高考真题只显示已核实的题目分值和参考写法。老师可用[卷面核分](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/marks/n24)汇总当次已批分数，页面不保存记录。
+[查看 2024 深圳二模第 16 题原评分示例](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/full/s242/16)。深圳 2024 一模、二模和 2025 一模中 34 个分问附 164 个累计分节点。这里按原卷的一条解答路线展示，分值不能相加。另解请老师独立批改。高考真题只显示已核实的题目分值和参考写法。老师可用[卷面核分](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/marks/n24)汇总当次已批分数，页面不保存记录。
 
 ## 全科导图
 
-- [全科图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn)按 8 个板块、29 个专题整理了 488 种考法，分在 151 组里。组内共用某个关系或思路，实际步骤随条件而变。每组先试一题只用于找薄弱点。主图含 472 种原题库考法和 16 种新增补充练习。[历史专题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/mind/k/8) 的 19 种另列。本站分类不是考试大纲或穷尽性清单。
-- [三角函数与解三角形](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/unit/3) 有 5 个专题、23 组、70 种考法。任意角与弧度制 8 种，恒等变换 14 种，图像与性质 16 种，方程与综合 13 种，[解三角形](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/module/3/5) 19 种。另有[可互动的正弦函数图像](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/wave)。每个例题均有示意图、分步解答和一题独立变式。如[中线长](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/item/txmedian)和[反求边长](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/swap/txmedian)共用一条关系。
+- [全科图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn)按 8 个板块、29 个专题整理了 488 种考法，分在 151 组里。组内共用某个关系或思路，实际步骤随条件而变。每组先试一题只用于找薄弱点。主图含 472 种原题库考法和 16 种新增补充练习。[历史专题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/mind/k/8) 的 19 种另列。本站分类不是考试大纲或穷尽性清单。
+- [三角函数与解三角形](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/unit/3) 有 5 个专题、23 组、70 种考法。任意角与弧度制 8 种，恒等变换 14 种，图像与性质 16 种，方程与综合 13 种，[解三角形](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/module/3/5) 19 种。另有[可互动的正弦函数图像](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/wave)。每个例题均有示意图、分步解答和一题独立变式。如[中线长](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/item/txmedian)和[反求边长](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/swap/txmedian)共用一条关系。
 - 70 种中 45 种有真题关联。按卷别与原题号去重后，涉及 100 个原题号。关联可能只涉及原题的一步。其余 25 种用作补充，含模拟练习。70 道例题和另配的 70 道变式不当作高考原题计数。点题型只筛选有该题型高考出处的考法，点“全部”恢复补充题。标签按整张题卡的来源标注，近四年指 2023—2026 年。
-- [真题图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/mind)保留按知识点、卷面题型和大题解法三条路径。2000—2026 年的真题统计和 2023 年起的备考模型保持独立。首页的短测和“大题起手”只练常用第一步。
+- [真题图](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/mind)保留按知识点、卷面题型和大题解法三条路径。2000—2026 年的真题统计和 2023 年起的备考模型保持独立。首页的短测和“大题起手”只练常用第一步。
 
 ## 学生使用
 
-- [大题起手速查](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/fastmap) 从题目条件出发，分 7 类、28 个分支。每个分支有起手算式、注意事项、一题图解和对应真题。分图关联近六年全部 76 个解答题分问，另含 4 道考查切线的选填题。遇到基础困难时可从[带我练一问](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/run/1)里选一项，共 18 种常用写法。
-- [自测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/scan) 分五组，前四组各六题，最后一组四题。先算后补，答对但没把握的也可以重练。最后写一问真题，分别显示短测与订正、读题与作答、核对与补写用时。学生可选择平时学相同内容的时长，以十分之一作尝试目标。没做完或借助提示都单独说明。
-- [隔天复测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/revisit) 有 28 道原创卷面题，编号对应大题起手速查例题。复测先隐藏方法，答后每题都有图解、卷面推导和易漏点。另有 18 道[基础题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/later)，与“带我练一问”的编号对应。做过的题不再作为陌生题检验。
-- [关键步骤示例](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/fix/n25/19/3) 包括怎样选、错在哪里、合上答案怎么写和在原推导中核对。近六年高考及五份市级模拟卷共 134 个大题分问都可练。90 道选择填空有简便解法、易错点，选择题 276 个选项可分别核对。
-- [整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/room) 可按年份练整卷、选择填空或解答题。交卷后按题核对，只重做答错、漏选、未完成、没写全或没把握的题。[压轴题换题检验](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/challenge) 另有 7 道原创综合题、21 问，附图及逐问推导。
-- [一式多用](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/same) 选了六个可反复用的关系，每个有三种问法和相关真题。[选择填空](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/short) 可按单选、多选、填空筛选，含 10 类、41 种具体考法。
-- [六年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/paper) 收录 2021—2026 年广东适用的 123 道高考题，含 33 道解答题和 90 道小题。76 个解答题分问均有参考推导、关键行的来由和书写自查，共 241 处说明和 210 个自查点。部分连续的小问合在同一条。16 道几何题有示意图。
-- [真题分组](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/route) 先从 6 道里挑最弱的一类，再按需练 9 道组合题和 7 道综合题。这 22 道整题涉及六年大题参考解法中标出的全部 53 种做法。另列 11 道用于独立检验。若已从别处见过，换一道新题。方法标签只表示在参考答案中出现，不能用来估计掌握程度和高考分数。
-- [深圳模拟](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/city) 单列 2024 年和 2025 年一模、二模及 2026 年一模，共 25 道解答题、58 个分问。另有 8 道原创补强题。全站 33 道近年高考大题和这 25 道模拟大题都可整题盲练，先写完所有问，再逐问核对和重写遗漏的部分。
-- “带我练一问”按学生选择的常规用时设置十分之一的尝试目标，三步共用一次计时。[基础短测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/test) 两轮合计一个时间目标。计时包含当前练习内的读题、讲解和订正。若另做练习，时间需要另加。验证效率需在同等难度的陌生题上比较全部学习用时、独立答题表现和延迟复测结果。
+- [大题起手速查](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/fastmap) 从题目条件出发，分 7 类、28 个分支。每个分支有起手算式、注意事项、一题图解和对应真题。分图关联近六年全部 76 个解答题分问，另含 4 道考查切线的选填题。遇到基础困难时可从[带我练一问](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/run/1)里选一项，共 18 种常用写法。
+- [自测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/scan) 分五组，前四组各六题，最后一组四题。先算后补，答对但没把握的也可以重练。最后写一问真题，分别显示短测与订正、读题与作答、核对与补写用时。学生可选择平时学相同内容的时长，以十分之一作尝试目标。没做完或借助提示都单独说明。
+- [隔天复测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/revisit) 有 28 道原创卷面题，编号对应大题起手速查例题。复测先隐藏方法，答后每题都有图解、卷面推导和易漏点。另有 18 道[基础题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/later)，与“带我练一问”的编号对应。做过的题不再作为陌生题检验。
+- [关键步骤示例](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/fix/n25/19/3) 包括怎样选、错在哪里、合上答案怎么写和在原推导中核对。近六年高考及五份市级模拟卷共 134 个大题分问都可练。90 道选择填空有简便解法、易错点，选择题 276 个选项可分别核对。
+- [整卷练习](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/room) 可按年份练整卷、选择填空或解答题。交卷后按题核对，只重做答错、漏选、未完成、没写全或没把握的题。[压轴题换题检验](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/challenge) 另有 7 道原创综合题、21 问，附图及逐问推导。
+- [一式多用](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/same) 选了六个可反复用的关系，每个有三种问法和相关真题。[选择填空](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/short) 可按单选、多选、填空筛选，含 10 类、41 种具体考法。
+- [六年真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/paper) 收录 2021—2026 年广东适用的 123 道高考题，含 33 道解答题和 90 道小题。76 个解答题分问均有参考推导、关键行的来由和书写自查，共 241 处说明和 210 个自查点。部分连续的小问合在同一条。16 道几何题有示意图。
+- [真题分组](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/route) 先从 6 道里挑最弱的一类，再按需练 9 道组合题和 7 道综合题。这 22 道整题涉及六年大题参考解法中标出的全部 53 种做法。另列 11 道用于独立检验。若已从别处见过，换一道新题。方法标签只表示在参考答案中出现，不能用来估计掌握程度和高考分数。
+- [深圳模拟](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/city) 单列 2024 年和 2025 年一模、二模及 2026 年一模，共 25 道解答题、58 个分问。另有 8 道原创补强题。全站 33 道近年高考大题和这 25 道模拟大题都可整题盲练，先写完所有问，再逐问核对和重写遗漏的部分。
+- “带我练一问”按学生选择的常规用时设置十分之一的尝试目标，三步共用一次计时。[基础短测](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/test) 两轮合计一个时间目标。计时包含当前练习内的读题、讲解和订正。若另做练习，时间需要另加。验证效率需在同等难度的陌生题上比较全部学习用时、独立答题表现和延迟复测结果。
 - 系统核对选项与部分数字填答，证明与演算由学生对照参考答卷自查。这里的解法和自查点未经官方阅卷验证。题意按原卷重述，图形只说明一种可能的位置。原卷链接在各年份页，部分存档为第三方重排版。访问外部原卷需联网。
 
 ## 更多练习和资料
 
-- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
-- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
-- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=15#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
+- [大题先练](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/mind/b) 按两套题库共有的 27 个常考解法选题。每次只练一个，做完可回看真题。
+- [按年份找真题](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/mind/p) 选年份、试卷和题型，先打开原卷再核对关键步骤。按 883 个原题号登记 1,114 条记录，其中解答题 486 条，其他 628 条。部分早年大题把各问合在一条里。记录提供切入、算式或关键论证，不能当作逐题评分细则或完整标准答案。2003 年第 10 题及 2006 年第 16、20 题附重排版问题提示。
+- [课标补充](https://bergman97979.github.io/shenzhen-gaokao-math-map/?v=16#learn/mind/c) 参考[《普通高中数学课程标准（2017 年版 2025 年修订）》](https://www.scmlzx.net/uploadfile/2025/1110/（3）普通高中数学课程标准日常修订版（2017年版2025年修订）.pdf)第五部分必修、选择性必修。按教学需要拆成 66 个知识分支、2 个实践引导和 1 个拓展分支。分支数为本站整理口径，未将其视为官方考点数。39 道原创补充练习不计考频。研究报告、软件操作、学生独立迁移能力需另外验证。
 - 真题导图里的练习用来说明相关方法。每题先给一条推荐解法。其他解法保留在教师资料。相关练习可能只练原题中的一个步骤。
 
 ## 教师资料

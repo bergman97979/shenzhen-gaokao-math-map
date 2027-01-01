@@ -6,6 +6,7 @@ const {choices,trig,proofs,points,grades}=window.SZ.writing;
 const {hinges}=window.SZ.coach, {probes}=window.SZ.focus;
 const conditions=c=>window.SZ.writing.turns[c.id]||[];
 function example(t){
+ if(t.bj)return `<a class="wr-link" href="beijing.html?v=16#${t.bj}" target="_blank" rel="noopener">看北京卷答法 · 20${t.bj.slice(0,2)} 年${t.bj.split('/')[0].endsWith('s')?'春季':t.bj.split('/')[0].endsWith('w')?'文科':''}第 ${t.bj.split('/')[1].replace(/\.(\d+)/,'（$1）')} 题 ↗</a>`;
  if(!t.ref)return '';
  const [name,code,stamp]=t.ref;
  if(code)return link('#learn/exam/'+code,'试这道题 · '+h(name),'wr-link');
@@ -198,6 +199,10 @@ function hub(id){
   ${fold('按专题选两道题，隔天再测',`<p class="fg-note">先做左边，订正后隔两天再做右边。难度和分值有差异，只比较能否独立用出关键步骤。</p>
     ${pairs.map(([title,a,b])=>`<div class="wr-pair"><b>${title}</b><a href="${path(a)}">${label(a)}</a><a href="${path(b)}">${label(b)}</a></div>`).join('')}`)}
   <div class="wr-sourcejump">${link('#learn/full/s242/16','看一道深圳调研题怎样分步给分','wr-small')}</div>
+  <details class="cp-more wr-bj"><summary>换一张卷，关键一步还会吗？</summary>
+  <p class="fg-note">先做三道大题第一问，再对照北京卷。</p>
+  <a class="wr-link" target="_blank" rel="noopener" href="beijing.html?v=16#practice">试做三道第一问 ↗</a>
+  </details>
   <h2>按试卷选题</h2>${tabs(id,'write')}
   ${mock&&points[id]?'<p class="fg-note">本卷附逐步评分标准。写完后，在解法下展开“深圳调研原评分”。</p>':''}
   <div class="wr-list">${qs.map(k=>`<div><a class="wr-entry" href="${path(k)}"><b>第 ${k.split(':')[1]} 题</b><small>${worked[k].parts.length} 问${max(k)?'　'+max(k)+' 分':''}</small><span>盲练 ${icon('arrow')}</span></a><a class="wr-direct" href="${qHref(k)}">看解法</a></div>`).join('')}</div>
