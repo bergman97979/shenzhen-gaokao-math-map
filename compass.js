@@ -110,7 +110,7 @@ window.makeCompass=env=>{
   panel('高中数学思维导图',`<div class="cm-hero"><div><h1>高中数学思维导图</h1><p>8 个板块，29 个专题。选题后先动笔。</p></div>
   <label class="cm-search"><svg viewBox="0 0 24 24" class="fg-icon"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type="search" placeholder="搜考法，如三角函数、坐标法" aria-label="搜索题型和解法" autocomplete="off"></label></div>
   <div class="cm-results" hidden></div><div class="cm-main">
-   <div class="cm-mode">${coach.mapTabs('')}<div class="wr-jumps">${route('#learn/scan','先测 6 题','cm-test')}${route('#learn/write','大题盲练','cm-test')}${route('lean.html?v=18#start','解题路线','cm-test wr-primary')}</div></div>
+   <div class="cm-mode">${coach.mapTabs('')}<div class="wr-jumps">${route('#learn/scan','先测 6 题','cm-test')}${route('#learn/write','大题盲练','cm-test')}${route('lean.html?v=19#start','解题路线','cm-test wr-primary')}</div></div>
    <div class="cm-hub"><strong>深圳高考数学</strong></div>
    <div class="cm-network">${chapters.map(c=>jump(c)).join('')}</div>
    <div class="cm-quick">${route('#learn/mind/e','按卷面题型') }${route('#learn/mind/c','课标与建模')}${route('#learn/mind/k/8','旧卷专题')}${route('#learn/mind/p','试卷索引')}</div>
